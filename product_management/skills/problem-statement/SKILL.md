@@ -247,9 +247,6 @@ Mini example excerpt:
 ### Dean's Work
 - [Link to relevant Dean Peters' Substack articles if applicable]
 
-### Provenance
-- Adapted from `prompts/framing-the-problem-statement.md` in the `https://github.com/deanpeters/product-manager-prompts` repo.
-
 ---
 
 **Skill type:** Component

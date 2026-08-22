@@ -286,9 +286,6 @@ See `examples/sample.md` for a full story map example.
 ### Dean's Work
 - User Story Mapping Prompt (adapted from Jeff Patton's methodology)
 
-### Provenance
-- Adapted from `prompts/user-story-mapping.md` in the `https://github.com/deanpeters/product-manager-prompts` repo.
-
 ---
 
 **Skill type:** Component

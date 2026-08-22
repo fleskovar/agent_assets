@@ -2,8 +2,6 @@
 
 Use this template to frame an epic as a testable hypothesis with experiments and validation measures.
 
-## Provenance
-Adapted from `prompts/backlog-epic-hypothesis.md` in the `https://github.com/deanpeters/product-manager-prompts` repo.
 
 ## Template
 ```markdown

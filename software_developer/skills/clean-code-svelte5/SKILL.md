@@ -1,6 +1,6 @@
 ---
 name: clean-code-svelte5
-description: Idiomatic Svelte 5 for the clean-code-developer standard — runes over stores, logic in `.svelte.ts` modules instead of components, typed `$props` interfaces, snippets over slots, `$derived` before `$effect`, context as dependency injection, and testing the logic outside the component. Use before writing or refactoring any Svelte 5 component or rune module.
+description: Idiomatic Svelte 5 for the clean-code-developer standard — runes over stores, logic in `.svelte.ts` modules instead of components, typed `$props` interfaces, snippets over slots, `$derived` before `$effect`, effects kept in the component and the loader while the rules stay pure, single-exit derivations, context as dependency injection, and testing the logic outside the component. Use before writing or refactoring any Svelte 5 component or rune module.
 type: reference
 theme: code-craft
 best_for:
@@ -227,6 +227,102 @@ export const getCart = (): Cart => getContext(CART_KEY);
 - In SvelteKit, server data comes from `load` in `+page.ts` / `+page.server.ts` —
   those functions *are* the adapters. Parse the payload into a domain type there
   (zod), so no component holds a raw response.
+
+---
+
+## Effects rise, logic sinks
+
+The three-layer table above *is* this rule, and Svelte 5 names the layers for
+you. Effect altitude maps onto file extension: **`.ts` is pure, `.svelte.ts`
+holds reactive state, `.svelte` and `+page.server.ts` hold the effects.**
+
+```svelte
+<!-- No — a rule, a fetch and a rune all in the component -->
+<script lang="ts">
+  let lines = $state<OrderLine[]>([]);
+  let total = $state(0);
+
+  async function addLine(sku: Sku) {
+    const price = await fetch(`/api/price/${sku}`).then((r) => r.json());   // effect
+    lines.push({ sku, price, qty: 1 });                                     // state
+    total = lines.reduce((sum, l) => sum + l.price * l.qty, 0);             // rule
+    if (total > FREE_SHIPPING_THRESHOLD) shipping = 0;                      // rule
+  }
+</script>
+```
+
+```ts
+// domain/pricing.ts — pure, no Svelte import, testable with no DOM and no runes
+export function priceCart(lines: readonly OrderLine[], policy: ShippingPolicy): CartTotals { ... }
+
+// state/cart.svelte.ts — reactive state; derivations are pure calls into the domain
+export function createCart(gateway: PriceGateway) {
+  let lines = $state<OrderLine[]>([]);
+  const totals = $derived(priceCart(lines, SHIPPING_POLICY));   // rule, hoisted call
+
+  return {
+    get lines() { return lines; },
+    get totals() { return totals; },
+    async addLine(sku: Sku) {                                    // the effect lives here
+      const price = await gateway.priceOf(sku);
+      lines = [...lines, { sku, price, qty: 1 }];
+    },
+  };
+}
+```
+
+- **`$derived` is the pure layer of the reactive system.** It must contain no
+  assignment to other state, no `fetch`, no logging — and when it needs more than
+  an expression, `$derived.by(() => pureFunction(a, b))`, not a body with logic
+  in it.
+- **`$effect` is the effect layer, and its body should be one call.**
+  `$effect(() => syncCanvas(ctx, model))` keeps the drawing rules in a pure
+  function you can test; ten lines inside the effect keeps them where nothing can
+  reach them. An effect that assigns state is a `$derived` you have not written.
+- **Event handlers are the top of the stack in a component.** `onclick` reads the
+  event, calls one view-model method, and stops. No rules, no `fetch`, no
+  arithmetic in the markup.
+- **`load` in `+page.ts` / `+page.server.ts` is the adapter** — the effect
+  altitude for server data. Parse there, hand a domain type down, and let nothing
+  below it hold a raw response.
+- **A rule that reads a rune is not pure.** Domain functions take
+  `readonly OrderLine[]` and a policy as arguments; they never import from
+  `.svelte.ts`. That is what makes them testable without `$effect.root`.
+- **`localStorage`, `document`, `window`, `Date.now()` and analytics calls are
+  effects** — and they do not exist during SSR. They belong in `$effect` or in an
+  injected port, never in a derivation.
+
+---
+
+## One way out
+
+**Prefer a single `return`.** The TypeScript guide's *One way out* section governs
+every `.ts` and `.svelte.ts` file here; two things are Svelte-specific.
+
+**In `$derived.by`, write one exit.** A derivation is an expression that produces
+a value — that is the single-exit shape by definition, and a body with four
+returns in it is hiding a function that should be in the domain layer.
+
+```ts
+// No — four exits inside a derivation
+const badge = $derived.by(() => {
+  if (!order) return BADGE.none;
+  if (order.status === STATUS.paid) return BADGE.paid;
+  if (order.isOverdue) return BADGE.overdue;
+  return BADGE.pending;
+});
+
+// Yes — the rule is a pure, exhaustive function in the domain; the rune calls it
+export function badgeFor(order: Order | undefined): Badge { ... }   // domain/badges.ts
+
+const badge = $derived(badgeFor(order));
+```
+
+**In the markup, the single exit is the expression.** `{#if}` / `{:else if}` /
+`{:else}` chains and a `$derived` class string say the answer in one place;
+building it up across several statements in `<script>` does not. A component
+function with several `return`s in it is almost always a domain function that has
+not moved yet.
 
 ---
 

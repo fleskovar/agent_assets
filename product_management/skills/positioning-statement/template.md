@@ -2,8 +2,6 @@
 
 Use this template to craft a Geoffrey Moore-style positioning statement.
 
-## Provenance
-Adapted from `prompts/positioning-statement.md` in the `https://github.com/deanpeters/product-manager-prompts` repo.
 
 ## Template
 ```markdown

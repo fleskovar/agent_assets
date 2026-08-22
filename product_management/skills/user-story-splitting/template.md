@@ -2,8 +2,6 @@
 
 Use this template to split a large story into smaller, independently deliverable user stories.
 
-## Provenance
-Adapted from `prompts/user-story-splitting-prompt-template.md` in the `https://github.com/deanpeters/product-manager-prompts` repo.
 
 ## Splitting Logic (Use in Order)
 1. Workflow steps

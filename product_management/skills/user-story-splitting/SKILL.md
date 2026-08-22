@@ -303,9 +303,6 @@ As a team admin, I want to manage team members so that I can control access.
 ### Dean's Work
 - User Story Splitting Prompt Template (based on Humanizing Work framework)
 
-### Provenance
-- Adapted from `prompts/user-story-splitting-prompt-template.md` in the `https://github.com/deanpeters/product-manager-prompts` repo.
-
 ---
 
 **Skill type:** Component

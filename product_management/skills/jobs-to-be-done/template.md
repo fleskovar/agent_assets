@@ -2,9 +2,6 @@
 
 Use this template to capture customer jobs, pains, and gains in a structured way.
 
-## Provenance
-Adapted from `prompts/jobs-to-be-done.md` in the `https://github.com/deanpeters/product-manager-prompts` repo.
-
 ## Template
 ```markdown
 ## Jobs-to-be-Done

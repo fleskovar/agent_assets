@@ -2,8 +2,6 @@
 
 Use this template to map customer stages, actions, touchpoints, emotions, KPIs, goals, and teams.
 
-## Provenance
-Adapted from `prompts/customer-journey-mapping-prompt-template.md` in the `https://github.com/deanpeters/product-manager-prompts` repo.
 
 ## Template
 ```markdown

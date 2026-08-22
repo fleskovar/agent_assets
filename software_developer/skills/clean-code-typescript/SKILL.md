@@ -1,6 +1,6 @@
 ---
 name: clean-code-typescript
-description: Idiomatic TypeScript for the clean-code-developer standard — discriminated unions and readonly types instead of loose objects, branded ids, `as const` constant maps, interfaces as ports, factory-function DI, parsing at the boundary with zod, Result types over thrown strings, vitest, ESLint and strict tsconfig. Use before writing or refactoring any TypeScript or JavaScript.
+description: Idiomatic TypeScript for the clean-code-developer standard — discriminated unions and readonly types instead of loose objects, branded ids, `as const` constant maps, interfaces as ports, factory-function DI, synchronous pure rules with the awaits hoisted into the use case, single-exit functions and exhaustive switches, parsing at the boundary with zod, Result types over thrown strings, vitest, ESLint and strict tsconfig. Use before writing or refactoring any TypeScript or JavaScript.
 type: reference
 theme: code-craft
 best_for:
@@ -234,6 +234,116 @@ const open = rows.filter((row) => row.status === STATUS.open).map(toSummary);
 `pipe(...)` towers, no `Either` monad for a function that could return `T |
 undefined`. Async/await over promise chains, always. A local mutable accumulator
 inside an otherwise pure function is fine.
+
+### Effects rise, logic sinks
+
+```ts
+// No — the pricing rule needs a database, a clock and a mailer to run at all
+export async function applyLateFee(invoiceId: string): Promise<void> {
+  const invoice = await db.invoice.findUnique({ where: { id: invoiceId } });
+  if (invoice!.dueDate < new Date()) {
+    await db.invoice.update({ where: { id: invoiceId }, data: { fee: ... } });
+    await mailer.send(invoice!.customerEmail, lateFeeNotice(invoice!));
+  }
+}
+
+// Yes — the rule is a pure function over values, the use case carries it out
+export function assessLateFee(
+  invoice: Invoice,
+  today: Date,
+  policy: LateFeePolicy,
+): LateFeeDecision { ... }                        // pure, total, no await
+
+export function makeChargeOverdueInvoice(deps: {                 // the shell
+  invoices: InvoiceRepository;
+  mailer: Mailer;
+  clock: Clock;
+}) {
+  return async (id: InvoiceId): Promise<LateFeeDecision> => {
+    const invoice = await deps.invoices.get(id);
+    const decision = assessLateFee(invoice, deps.clock.now(), LATE_FEE_POLICY);
+
+    if (decision.kind === 'charged') {
+      await deps.invoices.save({ ...invoice, fee: decision.fee });
+      await deps.mailer.send(decision.notice);
+    }
+    return decision;
+  };
+}
+```
+
+- **`async` is the effect marker; read it as one.** A domain function that must be
+  `async` is usually a domain function with I/O in it. Keep the rules synchronous
+  and let the `await`s live in the layer above. `Promise.all` over pure results
+  is a shell concern.
+- **`new Date()`, `Math.random()`, `crypto.randomUUID()`, `fetch`, `console.log`,
+  `process.env` and `localStorage` are effects.** Domain code takes `now: Date`
+  and an injected `IdSource`; the environment is parsed once at the composition
+  root into a frozen config object.
+- **Return a decision, not `void`.** A `Promise<void>` on a function with rules in
+  it is the signature saying "everything interesting happened invisibly". Return a
+  discriminated union and let the caller act on it.
+- **Factory-function DI puts the effects at the top by construction** —
+  `makeX(deps)` closes over the ports, the returned function orchestrates, and the
+  rules it calls are plain exported functions with no `deps` at all.
+- **No module-level side effects.** A module that connects, reads env or starts a
+  timer at import time has hoisted an effect to the *wrong* top — the composition
+  root, not the import graph.
+- **Where it stops.** A local accumulator, a memoised pure function, and an
+  `AbortSignal` threaded through an adapter are not what this rule is about.
+
+### One way out
+
+**Prefer a single `return`.** TypeScript's expression forms usually make it
+shorter, not longer.
+
+```ts
+// No — four exits, and the state write hides between two of them
+private shouldTick(): boolean {
+  if (this.factory === null || this.world === null) return false;
+  if (!this.isPaused) return true;
+  if (!this.pendingStep) return false;
+  this.pendingStep = false;
+  return true;
+}
+
+// Yes — one exit; the branches enumerate the cases
+private shouldTick(): boolean {
+  let shouldTick = true;
+
+  if (this.factory === null || this.world === null) {
+    shouldTick = false;
+  } else if (this.isPaused) {
+    if (!this.pendingStep) {
+      shouldTick = false;
+    } else {
+      this.pendingStep = false;
+    }
+  }
+
+  return shouldTick;
+}
+```
+
+- **An exhaustive `switch` over a discriminated union, with `assertNever` in the
+  default, is the best form** — every arm returns one value, the compiler proves
+  the set is covered, and there is nothing to trace. That counts as one exit.
+- **A `const` map or `Record<Kind, T>` lookup beats an `if` ladder** that assigns,
+  and a ternary beats a four-line `if`/`else` around a single assignment. Do not
+  branch to produce a value the expression already states:
+  `const ok = factory !== null && world !== null;`
+- **Use `let` once, `const` everywhere else.** The single result is the one `let`
+  in the function; if you need two, you probably have two functions.
+- **`.find()`, `.some()`, `.every()` and `.reduce()` replace the loop you would
+  have returned from.** In a hand-written loop, assign and `break`.
+- **`throw` is not a return**, and neither is an early `return` from a type guard
+  narrowing at the very top — one guard, before any logic, is tolerable when it
+  saves a level of nesting. A ladder of them is not.
+- **A `Result` union carries the failure to the single exit**: build
+  `{ kind: 'invalid', reason }` into the result variable instead of returning it
+  from three places.
+- **If avoiding early returns nests past three levels, split the function.**
+- **Do not fight `finally`** — it is the cleanup mechanism, not a violation.
 
 ---
 

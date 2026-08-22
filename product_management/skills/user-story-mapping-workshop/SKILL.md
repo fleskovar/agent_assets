@@ -478,9 +478,6 @@ UI Layer → API Layer → Database Layer → Deployment
 ### Dean's Work
 - [If Dean has story mapping resources, link here]
 
-### Provenance
-- Derived from `skills/user-story/SKILL.md`, `skills/user-story-splitting/SKILL.md`, and `skills/user-story-mapping/SKILL.md`.
-
 ---
 
 **Skill type:** Interactive

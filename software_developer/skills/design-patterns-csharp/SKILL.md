@@ -101,7 +101,7 @@ public sealed class PooledEnemyFactory : IEnemyFactory
     private readonly IObjectPool<Enemy> _pool;
     public Enemy Create(EnemyArchetype archetype, Vector3 position)
     {
-        Enemy enemy = _pool.Get();
+        Enemy enemy = this._pool.Get();
         enemy.Initialize(archetype, position);
         return enemy;
     }
@@ -130,7 +130,8 @@ public interface IInputSource
 // Game.Unity — the only place the Input System exists
 public sealed class UnityInputAdapter : IInputSource
 {
-    public MoveIntent ReadIntent() => new(_actions.Move.ReadValue<Vector2>(), _actions.Jump.WasPressed());
+    public MoveIntent ReadIntent() =>
+        new(this._actions.Move.ReadValue<Vector2>(), this._actions.Jump.WasPressed());
 }
 ```
 
@@ -179,7 +180,7 @@ into a per-level one.
 
 ```csharp
 private readonly IObjectPool<Projectile> _pool = new ObjectPool<Projectile>(
-    createFunc: () => Instantiate(_prefab),
+    createFunc: () => Instantiate(this._prefab),
     actionOnGet: p => p.gameObject.SetActive(true),
     actionOnRelease: p => p.gameObject.SetActive(false),
     defaultCapacity: InitialProjectiles,
@@ -265,7 +266,7 @@ public sealed class EnemyArchetypeAsset : ScriptableObject
     [SerializeField] private int _maxHealth;
     [SerializeField] private float _moveSpeed;
 
-    public EnemyArchetype ToArchetype() => new(_maxHealth, _moveSpeed);
+    public EnemyArchetype ToArchetype() => new(this._maxHealth, this._moveSpeed);
 }
 ```
 
@@ -334,9 +335,9 @@ public sealed class GameInstaller : MonoBehaviour
     {
         IClock clock = new UnityClock();
         var pool = new ObjectPool<Enemy>(...);
-        IEnemyFactory factory = new PooledEnemyFactory(pool, _config.ToSettings());
+        IEnemyFactory factory = new PooledEnemyFactory(pool, this._config.ToSettings());
 
-        _spawner.Construct(factory, clock);
+        this._spawner.Construct(factory, clock);
     }
 }
 ```

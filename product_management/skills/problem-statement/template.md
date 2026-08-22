@@ -2,8 +2,6 @@
 
 Use this template to frame a user problem from the persona's perspective, capture context and constraints, and produce a single-sentence problem statement.
 
-## Provenance
-Adapted from `prompts/framing-the-problem-statement.md` in the `https://github.com/deanpeters/product-manager-prompts` repo.
 
 ## Template
 ```markdown

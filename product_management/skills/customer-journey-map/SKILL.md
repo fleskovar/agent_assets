@@ -347,9 +347,6 @@ Mini example excerpt:
 ### Dean's Work
 - Customer Journey Mapping Prompt Template (adapted from NNGroup and CMU frameworks)
 
-### Provenance
-- Adapted from `prompts/customer-journey-mapping-prompt-template.md` in the `https://github.com/deanpeters/product-manager-prompts` repo.
-
 ---
 
 **Skill type:** Component

@@ -277,9 +277,6 @@ Mini example excerpt:
 ### Dean's Work
 - Backlog Epic Hypothesis Prompt (inspired by Tim Herbig's framework)
 
-### Provenance
-- Adapted from `prompts/backlog-epic-hypothesis.md` in the `https://github.com/deanpeters/product-manager-prompts` repo.
-
 ---
 
 **Skill type:** Component

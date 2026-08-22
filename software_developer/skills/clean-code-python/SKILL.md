@@ -1,6 +1,6 @@
 ---
 name: clean-code-python
-description: Idiomatic Python for the clean-code-developer standard — frozen dataclasses instead of dicts, Protocol ports, StrEnum constants, injected clocks and config, comprehensions over accumulator loops, numpy/pandas/polars vectorization, pytest, ruff and mypy. Use before writing or refactoring any Python.
+description: Idiomatic Python for the clean-code-developer standard — frozen dataclasses instead of dicts, Protocol ports, StrEnum constants, injected clocks and config, pure domain functions with effects hoisted into the use case, single-exit functions and match expressions, comprehensions over accumulator loops, numpy/pandas/polars vectorization, pytest, ruff and mypy. Use before writing or refactoring any Python.
 type: reference
 theme: code-craft
 best_for:
@@ -212,6 +212,105 @@ result = [to_summary(row) for row in rows if row.status is Status.OPEN]
 **Where to stop.** No custom `pipe()`, no `toolz` unless already present, no
 currying chains, no `reduce` where a loop reads better, no monad emulation. A
 local mutable accumulator inside an otherwise pure function is fine.
+
+### Effects rise, logic sinks
+
+```python
+# No — the discount rule is welded to a session, a clock and a logger
+def apply_discount(session: Session, order_id: str) -> None:
+    order = session.get(Order, order_id)
+    if order.placed_at > datetime.now(UTC) - PROMO_WINDOW:
+        order.discount = order.subtotal * PROMO_RATE
+        session.commit()
+        logger.info("discounted %s", order_id)
+
+# Yes — the rule is a pure function of values; the use case does the I/O
+def assess_discount(order: Order, now: datetime, promo: PromoPolicy) -> Discount:
+    ...                                  # pure, total, hand-checkable
+
+
+class ApplyDiscount:                     # the shell: no rules, only effects
+    def __init__(self, orders: OrderRepository, clock: Clock) -> None:
+        self._orders = orders
+        self._clock = clock
+
+    def execute(self, order_id: OrderId) -> Discount:
+        order = self._orders.get(order_id)
+        discount = assess_discount(order, self._clock.now(), PROMO_POLICY)
+
+        if discount.is_applied:
+            self._orders.save(replace(order, discount=discount.amount))
+        return discount
+```
+
+- **A module-level function taking only values is the pure layer.** Domain
+  modules import from `dataclasses`, `datetime`, `enum`, `decimal` and each other
+  — never from `requests`, `sqlalchemy`, `boto3`, `open()`, `print` or `logging`.
+- **`print` and `logger` calls are effects.** A domain function that logs has an
+  output its signature does not declare; return the fact instead and let the
+  caller log it.
+- **Return a decision, not `None`.** A function whose only observable output is a
+  mutation or a write is at the wrong altitude. Return a frozen dataclass — a
+  `Discount`, a `Decision`, a list of events — and commit it above.
+- **`replace()` instead of attribute assignment**, so the rule produces a new
+  value rather than reaching into its argument.
+- **Generators keep purity honest for large data**: a parser that yields records
+  from an iterable is pure even over a file, because the caller opened the file.
+- **Where it stops.** A local list you build and return, `functools.cache` on a
+  deterministic function, and a `logger.debug` inside an adapter are not the side
+  effects this rule is about.
+
+### One way out
+
+**Prefer a single `return`.** Python's expression forms make this cheap most of
+the time.
+
+```python
+# No — four exits, and the state write hides between two of them
+def should_tick(self) -> bool:
+    if self._factory is None or self._world is None:
+        return False
+    if not self._is_paused:
+        return True
+    if not self._pending_step:
+        return False
+    self._pending_step = False
+    return True
+
+# Yes — one exit; the branches enumerate the cases
+def should_tick(self) -> bool:
+    should_tick = True
+
+    if self._factory is None or self._world is None:
+        should_tick = False
+    elif self._is_paused:
+        if not self._pending_step:
+            should_tick = False
+        else:
+            self._pending_step = False
+
+    return should_tick
+```
+
+- **`match` is the best single-exit tool Python has.** Over a closed union of
+  dataclasses it assigns one result, is exhaustive to a reader, and replaces a
+  ladder of `isinstance` early returns.
+- **Comprehensions, `any()`/`all()`, `next(..., default)` and a conditional
+  expression are single-exit by construction** — reach for them before writing an
+  `if` that assigns. `return token.expires_at < now` is already one exit; do not
+  wrap a boolean expression in a branch.
+- **A dispatch `dict[Enum, Callable]` or a `match` whose arms each return a
+  constant is one conceptual exit.** That is fine.
+- **In a search loop, assign and `break`** rather than returning from the body —
+  and remember `for ... else` exists for the not-found case.
+- **`raise` is not a return.** Precondition failures and genuine errors raise
+  where they are detected; that does not count against this rule.
+- **Do not fight `with` or `try`/`finally`.** Context managers are the cleanup
+  mechanism; a single exit does not mean a manual teardown block at the bottom.
+- **If avoiding early returns nests you past three levels, split the function.**
+  The nesting is the finding.
+- **Generators are exempt in the obvious way**: `yield` is not an exit point, and
+  a `return` that ends a generator is one.
 
 ---
 

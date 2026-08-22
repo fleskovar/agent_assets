@@ -326,9 +326,6 @@ Mini example excerpt:
 ### Dean's Work
 - Proto-Persona Profile Prompt (inspired by Productside Product Manager's Playbook)
 
-### Provenance
-- Adapted from `prompts/proto-persona-profile.md` in the `https://github.com/deanpeters/product-manager-prompts` repo.
-
 ---
 
 **Skill type:** Component

@@ -1,6 +1,6 @@
 ---
 name: clean-code-odin
-description: Idiomatic Odin for the clean-code-developer standard — Ada_Case/snake_case naming enforced by `-vet -strict-style`, distinct types and unions instead of loose maps, errors as enum return values with `or_return`, explicit allocators and the `context` system, arena and temp-allocator lifetimes, array programming and `#soa`, `core:testing`, and the raylib/cstring boundary. Use before writing or refactoring any Odin.
+description: Idiomatic Odin for the clean-code-developer standard — Ada_Case/snake_case naming enforced by `-vet -strict-style`, distinct types and unions instead of loose maps, errors as enum return values with `or_return`, explicit allocators and the `context` system, arena and temp-allocator lifetimes, pure rules with allocation and I/O hoisted to the caller, single-exit procedures via named return values, array programming and `#soa`, `core:testing`, and the raylib/cstring boundary. Use before writing or refactoring any Odin.
 type: reference
 theme: code-craft
 best_for:
@@ -427,6 +427,132 @@ next_state :: proc(state: Enemy_State, p: Perception, dt: f32) -> Enemy_State {
 The test is unchanged: *does this read more easily than the imperative version?*
 In Odin the answer flips to "no" far more often than in TypeScript, and you
 should let it.
+
+### Effects rise, logic sinks
+
+Odin has no garbage collector and no framework, so "effect" here means the things
+the agent file names plus two more the language makes explicit: **allocation and
+`context`**. Both rise for the same reason I/O does.
+
+```odin
+// No — the rule owns a file handle, a logger, an allocator and the clock
+apply_damage :: proc(e: ^Entity, dmg: int) {
+	armor := load_armor_profile(e.kind)          // file I/O in the leaf
+	e.hp -= max(0, dmg - armor.flat)             // the actual rule, buried
+	e.last_hit = time.now()                      // ambient clock in the leaf
+	log.infof("hit %v for %d", e.id, dmg)        // effect in the leaf
+	if e.hp <= 0 do spawn_corpse(e.pos)          // effect in the leaf
+}
+
+// Yes — the rule is a pure function of values; the caller carries out the result
+@(require_results)
+resolve_damage :: proc(hp: int, dmg: Damage_Event, armor: Armor_Profile) -> Damage_Result {
+	// pure, allocates nothing, testable with no world and no window
+}
+
+apply_damage :: proc(w: ^World, e: ^Entity, dmg: Damage_Event, now: f64) {
+	result := resolve_damage(e.hp, dmg, w.armor[e.kind])
+
+	e.hp       = result.hp                       // one visible commit block
+	e.last_hit = now
+	if result.died {
+		spawn_corpse(w, e.pos)
+	}
+}
+```
+
+- **The pure layer takes values and returns values.** Structs copy on assignment,
+  so returning a `Damage_Result` costs a register move, not a heap allocation —
+  purity is nearly free in Odin at this size.
+- **Allocation is an effect: the caller supplies the allocator.** A procedure that
+  reaches for `context.allocator` without an `allocator := context.allocator`
+  parameter has made a hidden decision. See *Memory is part of the design* — the
+  ownership rule and this rule are the same rule.
+- **`context.logger`, `time.now()`, `rand` without a passed state, `os.*` and every
+  `rl.*` call are effects.** Simulation takes `dt: f32` and a seeded
+  `rand.Generator` as parameters; the frame loop reads the clock and the input.
+- **`^T` mutation is the sanctioned impurity, and it belongs at the top.** The
+  agent file's rule bends here for the hot path — but bend it at the *system*
+  level: `update_physics(^World, dt)` may write freely into the world it owns, and
+  the per-entity rule it calls should still be `proc(body: Body, dt: f32) -> Body`.
+  One layer mutates; the layer below computes.
+- **`game.update(&world, input, dt)` is the whole shape.** Input in, one pure-ish
+  step, one draw — the three-phase frame in the raylib section is this rule with a
+  window attached.
+- **Where it stops.** A loop filling a buffer it owns is not an effect. `defer` for
+  cleanup is not an effect. Do not copy a 200-byte struct per frame to satisfy a
+  definition.
+
+### One way out
+
+**Prefer a single exit point** — and Odin's **named return values** make this the
+cheap option rather than the expensive one, because the result already has a name
+in the signature.
+
+```odin
+// No — four exits, and the state write hides between two of them
+should_tick :: proc(s: ^Sim) -> bool {
+	if s.factory == nil || s.world == nil do return false
+	if !s.is_paused                      do return true
+	if !s.pending_step                   do return false
+	s.pending_step = false
+	return true
+}
+
+// Yes — one exit; the named result says what the answer is
+@(require_results)
+should_tick :: proc(s: ^Sim) -> (tick: bool) {
+	tick = true
+
+	if s.factory == nil || s.world == nil {
+		tick = false
+	} else if s.is_paused {
+		if !s.pending_step {
+			tick = false
+		} else {
+			s.pending_step = false
+		}
+	}
+
+	return
+}
+```
+
+- **Name the return values and end with a bare `return`.** The signature then
+  documents the answer, and there is exactly one place the function ends.
+- **`or_return` is exempt, and stays.** It is error *propagation*, the same
+  category as a `raise` elsewhere — not a second answer to the caller's question.
+  Fighting it would cost you the idiom the whole *Errors are values* section is
+  built on. The same goes for `or_continue` and `or_break` in a loop.
+- **An exhaustive `switch` whose arms each produce the result is one conceptual
+  exit.** Prefer assigning the named result in each `case` and returning once at
+  the bottom — that also removes the unreachable trailing `return state` that a
+  switch-with-returns forces you to write:
+
+  ```odin
+  @(require_results)
+  next_state :: proc(state: Enemy_State, p: Perception) -> (next: Enemy_State) {
+      switch state {
+      case .Idle:      next = p.sees_player ? .Chasing : .Idle
+      case .Chasing:   next = p.in_range    ? .Attacking : .Chasing
+      case .Attacking: next = p.in_range    ? .Attacking : .Chasing
+      case .Fleeing:   next = p.safe        ? .Idle : .Fleeing
+      }
+      return
+  }
+  ```
+
+- **`or_else` and the ternary are single-exit by construction** — reach for them
+  before an `if` that assigns. Do not branch to produce a value the expression
+  already states: `ok := s.factory != nil && s.world != nil`.
+- **In a search loop, assign and `break`.** `continue` is not an exit point; a
+  `return` from inside a loop body is.
+- **`defer` is unaffected** — it fires at scope exit either way, and a single exit
+  makes reasoning about it easier, not harder.
+- **`panic`, `assert` and `ensure` are not returns.** They are for programmer
+  errors, per the errors section.
+- **If avoiding the early return nests you past three levels, split the
+  procedure.** The nesting is the finding, not the returns.
 
 ---
 

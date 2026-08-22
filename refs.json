@@ -1,0 +1,531 @@
+{
+  "product_management/skills/lpm/SKILL.md": {
+    "original_ref": "board/LP-1/LP-2/_issue.md",
+    "new": []
+  },
+  "product_management/skills/lpm/SKILL.md#2": {
+    "original_ref": "docs/profiles.md",
+    "new": []
+  },
+  "product_management/skills/lpm-board-health/SKILL.md": {
+    "original_ref": "docs/profiles.md",
+    "new": []
+  },
+  "product_management/skills/lpm-board-health/SKILL.md#2": {
+    "original_ref": "docs/index.html",
+    "new": []
+  },
+  "product_management/skills/lpm-board-health/SKILL.md#3": {
+    "original_ref": "docs/board.json",
+    "new": []
+  },
+  "product_management/skills/lpm-board-setup/SKILL.md": {
+    "original_ref": "docs/profiles.md",
+    "new": []
+  },
+  "product_management/skills/prd-development/SKILL.md": {
+    "original_ref": "prd-development.md",
+    "new": [
+      "../../../software_developer/subagents/lpm-developer.md"
+    ]
+  },
+  "product_management/skills/product-strategy-session/SKILL.md": {
+    "original_ref": "product-strategy-session.md",
+    "new": [
+      "skills/customer-journey-map/examples/meta-product-manager-skills.md"
+    ]
+  },
+  "product_management/skills/proto-persona/template.md": {
+    "original_ref": "prompts/proto-persona-profile.md",
+    "new": []
+  },
+  "product_management/skills/roadmap-planning/SKILL.md": {
+    "original_ref": "roadmap-planning.md",
+    "new": [
+      "subagents/lpm-planner.md"
+    ]
+  },
+  "product_management/skills/user-story/SKILL.md": {
+    "original_ref": "user-story.md",
+    "new": [
+      "skills/user-story/scripts/user-story-template.py",
+      "skills/simple-english/references/use-cases.md"
+    ]
+  },
+  "product_management/skills/user-story/template.md": {
+    "original_ref": "prompts/user-story-prompt-template.md",
+    "new": [
+      "skills/customer-journey-map/template.md",
+      "skills/discovery-process/template.md",
+      "skills/epic-hypothesis/template.md"
+    ]
+  },
+  "product_management/skills/user-story-mapping/SKILL.md": {
+    "original_ref": "user-story-mapping.md",
+    "new": [
+      "skills/user-story/scripts/user-story-template.py"
+    ]
+  },
+  "product_management/skills/user-story-mapping/template.md": {
+    "original_ref": "prompts/user-story-mapping.md",
+    "new": [
+      "skills/user-story/scripts/user-story-template.py"
+    ]
+  },
+  "product_management/skills/user-story-splitting/SKILL.md": {
+    "original_ref": "user-story-splitting.md",
+    "new": [
+      "skills/user-story/scripts/user-story-template.py"
+    ]
+  },
+  "product_management/subagents/lpm-planner.md": {
+    "original_ref": "docs/profiles.md",
+    "new": []
+  },
+  "software_developer/skills/automatic-test-generation/examples/sample.md": {
+    "original_ref": "tests/generators/billing.py",
+    "new": []
+  },
+  "software_developer/skills/automatic-test-generation/SKILL.md": {
+    "original_ref": ".svelte.ts",
+    "new": [
+      "skills/human-readable-tests/assets/svelte5/case-runner.svelte.test.ts",
+      "skills/human-readable-tests/assets/svelte5/lateFeesViewModel.svelte.ts"
+    ]
+  },
+  "software_developer/skills/bug-fix-workflow/examples/sample.md": {
+    "original_ref": "inputs/invoices.json",
+    "new": [
+      "skills/human-readable-tests/examples/cases/overdue-invoice-fees/inputs/invoices.json"
+    ]
+  },
+  "software_developer/skills/bug-fix-workflow/examples/sample.md#2": {
+    "original_ref": "outputs/skipped.json",
+    "new": [
+      "skills/human-readable-tests/examples/cases/overdue-invoice-fees/outputs/skipped.json"
+    ]
+  },
+  "software_developer/skills/clean-code-python/SKILL.md": {
+    "original_ref": "helpers.py",
+    "new": [
+      "skills/human-readable-tests/assets/python/late_fees.py"
+    ]
+  },
+  "software_developer/skills/clean-code-svelte5/SKILL.md": {
+    "original_ref": ".svelte.ts",
+    "new": [
+      "skills/human-readable-tests/assets/svelte5/case-runner.svelte.test.ts",
+      "skills/human-readable-tests/assets/svelte5/lateFeesViewModel.svelte.ts"
+    ]
+  },
+  "software_developer/skills/clean-code-svelte5/SKILL.md#2": {
+    "original_ref": ".svelte.ts",
+    "new": [
+      "skills/human-readable-tests/assets/svelte5/case-runner.svelte.test.ts",
+      "skills/human-readable-tests/assets/svelte5/lateFeesViewModel.svelte.ts"
+    ]
+  },
+  "software_developer/skills/clean-code-svelte5/SKILL.md#3": {
+    "original_ref": ".svelte.ts",
+    "new": [
+      "skills/human-readable-tests/assets/svelte5/case-runner.svelte.test.ts",
+      "skills/human-readable-tests/assets/svelte5/lateFeesViewModel.svelte.ts"
+    ]
+  },
+  "software_developer/skills/clean-code-svelte5/SKILL.md#4": {
+    "original_ref": ".svelte.ts",
+    "new": [
+      "skills/human-readable-tests/assets/svelte5/case-runner.svelte.test.ts",
+      "skills/human-readable-tests/assets/svelte5/lateFeesViewModel.svelte.ts"
+    ]
+  },
+  "software_developer/skills/clean-code-svelte5/SKILL.md#5": {
+    "original_ref": ".svelte.ts",
+    "new": [
+      "skills/human-readable-tests/assets/svelte5/case-runner.svelte.test.ts",
+      "skills/human-readable-tests/assets/svelte5/lateFeesViewModel.svelte.ts"
+    ]
+  },
+  "software_developer/skills/clean-code-svelte5/SKILL.md#6": {
+    "original_ref": ".svelte.ts",
+    "new": [
+      "skills/human-readable-tests/assets/svelte5/case-runner.svelte.test.ts",
+      "skills/human-readable-tests/assets/svelte5/lateFeesViewModel.svelte.ts"
+    ]
+  },
+  "software_developer/skills/clean-code-svelte5/SKILL.md#7": {
+    "original_ref": ".svelte.test.ts",
+    "new": [
+      "skills/human-readable-tests/assets/svelte5/case-runner.svelte.test.ts",
+      "skills/human-readable-tests/assets/typescript/case-runner.test.ts",
+      "skills/human-readable-tests/assets/svelte5/lateFeesViewModel.svelte.ts"
+    ]
+  },
+  "software_developer/skills/clean-code-svelte5/SKILL.md#8": {
+    "original_ref": ".svelte.ts",
+    "new": [
+      "skills/human-readable-tests/assets/svelte5/case-runner.svelte.test.ts",
+      "skills/human-readable-tests/assets/svelte5/lateFeesViewModel.svelte.ts"
+    ]
+  },
+  "software_developer/skills/clean-code-typescript/SKILL.md": {
+    "original_ref": "src/main.ts",
+    "new": []
+  },
+  "software_developer/skills/design-patterns-python/SKILL.md": {
+    "original_ref": "billing/__init__.py",
+    "new": []
+  },
+  "software_developer/skills/design-patterns-python/SKILL.md#2": {
+    "original_ref": "billing/api.py",
+    "new": []
+  },
+  "software_developer/skills/design-patterns-svelte5/SKILL.md": {
+    "original_ref": ".svelte.ts",
+    "new": [
+      "skills/human-readable-tests/assets/svelte5/case-runner.svelte.test.ts",
+      "skills/human-readable-tests/assets/svelte5/lateFeesViewModel.svelte.ts"
+    ]
+  },
+  "software_developer/skills/design-patterns-svelte5/SKILL.md#2": {
+    "original_ref": ".svelte.ts",
+    "new": [
+      "skills/human-readable-tests/assets/svelte5/case-runner.svelte.test.ts",
+      "skills/human-readable-tests/assets/svelte5/lateFeesViewModel.svelte.ts"
+    ]
+  },
+  "software_developer/skills/design-patterns-svelte5/SKILL.md#3": {
+    "original_ref": ".svelte.ts",
+    "new": [
+      "skills/human-readable-tests/assets/svelte5/case-runner.svelte.test.ts",
+      "skills/human-readable-tests/assets/svelte5/lateFeesViewModel.svelte.ts"
+    ]
+  },
+  "software_developer/skills/design-patterns-svelte5/SKILL.md#4": {
+    "original_ref": ".svelte.ts",
+    "new": [
+      "skills/human-readable-tests/assets/svelte5/case-runner.svelte.test.ts",
+      "skills/human-readable-tests/assets/svelte5/lateFeesViewModel.svelte.ts"
+    ]
+  },
+  "software_developer/skills/design-patterns-svelte5/SKILL.md#5": {
+    "original_ref": ".svelte.ts",
+    "new": [
+      "skills/human-readable-tests/assets/svelte5/case-runner.svelte.test.ts",
+      "skills/human-readable-tests/assets/svelte5/lateFeesViewModel.svelte.ts"
+    ]
+  },
+  "software_developer/skills/design-patterns-svelte5/SKILL.md#6": {
+    "original_ref": ".svelte.ts",
+    "new": [
+      "skills/human-readable-tests/assets/svelte5/case-runner.svelte.test.ts",
+      "skills/human-readable-tests/assets/svelte5/lateFeesViewModel.svelte.ts"
+    ]
+  },
+  "software_developer/skills/design-patterns-typescript/SKILL.md": {
+    "original_ref": ".svelte.ts",
+    "new": [
+      "skills/human-readable-tests/assets/svelte5/case-runner.svelte.test.ts",
+      "skills/human-readable-tests/assets/svelte5/lateFeesViewModel.svelte.ts"
+    ]
+  },
+  "software_developer/skills/human-readable-tests/assets/README.md": {
+    "original_ref": "as_of.json",
+    "new": [
+      "skills/human-readable-tests/examples/cases/overdue-invoice-fees/inputs/as_of.json"
+    ]
+  },
+  "software_developer/skills/human-readable-tests/assets/README.md#2": {
+    "original_ref": "run-case.ts",
+    "new": [
+      "skills/human-readable-tests/assets/typescript/run-case.ts",
+      "skills/simple-english/references/use-cases.md"
+    ]
+  },
+  "software_developer/skills/human-readable-tests/examples/cases/overdue-invoice-fees/README.md": {
+    "original_ref": "as_of.json",
+    "new": [
+      "skills/human-readable-tests/examples/cases/overdue-invoice-fees/inputs/as_of.json"
+    ]
+  },
+  "software_developer/skills/human-readable-tests/examples/cases/overdue-invoice-fees/README.md#2": {
+    "original_ref": "skipped.json",
+    "new": [
+      "skills/human-readable-tests/examples/cases/overdue-invoice-fees/outputs/skipped.json"
+    ]
+  },
+  "software_developer/skills/human-readable-tests/examples/cases/overdue-invoice-fees/README.md#3": {
+    "original_ref": "assessed_fees.json",
+    "new": [
+      "skills/human-readable-tests/examples/cases/overdue-invoice-fees/outputs/assessed_fees.json"
+    ]
+  },
+  "software_developer/skills/human-readable-tests/examples/cases/overdue-invoice-fees/README.md#4": {
+    "original_ref": "assessed_fees.json",
+    "new": [
+      "skills/human-readable-tests/examples/cases/overdue-invoice-fees/outputs/assessed_fees.json"
+    ]
+  },
+  "software_developer/skills/human-readable-tests/examples/cases/overdue-invoice-fees/README.md#5": {
+    "original_ref": "assessed_fees.json",
+    "new": [
+      "skills/human-readable-tests/examples/cases/overdue-invoice-fees/outputs/assessed_fees.json"
+    ]
+  },
+  "software_developer/skills/human-readable-tests/examples/cases/overdue-invoice-fees/README.md#6": {
+    "original_ref": "assessed_fees.json",
+    "new": [
+      "skills/human-readable-tests/examples/cases/overdue-invoice-fees/outputs/assessed_fees.json"
+    ]
+  },
+  "software_developer/skills/human-readable-tests/examples/cases/overdue-invoice-fees/README.md#7": {
+    "original_ref": "assessed_fees.json",
+    "new": [
+      "skills/human-readable-tests/examples/cases/overdue-invoice-fees/outputs/assessed_fees.json"
+    ]
+  },
+  "software_developer/skills/human-readable-tests/examples/cases/overdue-invoice-fees/README.md#8": {
+    "original_ref": "tests/properties/test_late_fees_properties.py",
+    "new": [
+      "skills/human-readable-tests/assets/python/late_fees.py",
+      "skills/human-readable-tests/assets/python/test_late_fee_cases.py"
+    ]
+  },
+  "software_developer/skills/human-readable-tests/examples/cases/overdue-invoice-fees/README.md#9": {
+    "original_ref": "tests/cases/conftest.py",
+    "new": []
+  },
+  "software_developer/skills/human-readable-tests/examples/cases/overdue-invoice-fees/README.md#10": {
+    "original_ref": "src/billing/domain/late_fees.py",
+    "new": [
+      "skills/human-readable-tests/assets/python/late_fees.py",
+      "skills/human-readable-tests/assets/python/test_late_fee_cases.py",
+      "skills/human-readable-tests/assets/python/case_runner.py"
+    ]
+  },
+  "software_developer/skills/human-readable-tests/examples/sample.md": {
+    "original_ref": "as_of.json",
+    "new": [
+      "skills/human-readable-tests/examples/cases/overdue-invoice-fees/inputs/as_of.json"
+    ]
+  },
+  "software_developer/skills/human-readable-tests/SKILL.md": {
+    "original_ref": "as_of.json",
+    "new": [
+      "skills/human-readable-tests/examples/cases/overdue-invoice-fees/inputs/as_of.json"
+    ]
+  },
+  "software_developer/skills/human-readable-tests/SKILL.md#2": {
+    "original_ref": "launch.json",
+    "new": [
+      "skills/human-readable-tests/assets/python/launch.json",
+      "skills/human-readable-tests/assets/typescript/launch.json"
+    ]
+  },
+  "software_developer/skills/human-readable-tests/SKILL.md#3": {
+    "original_ref": "policy.json",
+    "new": [
+      "skills/human-readable-tests/examples/cases/overdue-invoice-fees/inputs/policy.json"
+    ]
+  },
+  "software_developer/skills/human-readable-tests/SKILL.md#4": {
+    "original_ref": "assessed_fees.json",
+    "new": [
+      "skills/human-readable-tests/examples/cases/overdue-invoice-fees/outputs/assessed_fees.json"
+    ]
+  },
+  "software_developer/skills/human-readable-tests/SKILL.md#5": {
+    "original_ref": "skipped.json",
+    "new": [
+      "skills/human-readable-tests/examples/cases/overdue-invoice-fees/outputs/skipped.json"
+    ]
+  },
+  "software_developer/skills/human-readable-tests/SKILL.md#6": {
+    "original_ref": "launch.json",
+    "new": [
+      "skills/human-readable-tests/assets/python/launch.json",
+      "skills/human-readable-tests/assets/typescript/launch.json"
+    ]
+  },
+  "software_developer/skills/human-readable-tests/SKILL.md#7": {
+    "original_ref": "as_of.json",
+    "new": [
+      "skills/human-readable-tests/examples/cases/overdue-invoice-fees/inputs/as_of.json"
+    ]
+  },
+  "software_developer/skills/human-readable-tests/template.md": {
+    "original_ref": "as_of.json",
+    "new": [
+      "skills/human-readable-tests/examples/cases/overdue-invoice-fees/inputs/as_of.json"
+    ]
+  },
+  "software_developer/skills/lpm/SKILL.md": {
+    "original_ref": "board/LP-1/LP-2/_issue.md",
+    "new": []
+  },
+  "software_developer/skills/lpm/SKILL.md#2": {
+    "original_ref": "docs/profiles.md",
+    "new": [
+      "subagents/bug-fixer.md"
+    ]
+  },
+  "software_developer/skills/lpm-contributor/SKILL.md": {
+    "original_ref": "docs/profiles.md",
+    "new": [
+      "subagents/bug-fixer.md"
+    ]
+  },
+  "software_developer/skills/lpm-contributor/SKILL.md#2": {
+    "original_ref": "product_management/subagents/lpm-planner.md",
+    "new": [
+      "subagents/lpm-developer.md",
+      "skills/bug-fix-workflow/template.md",
+      "skills/human-readable-tests/template.md"
+    ]
+  },
+  "software_developer/skills/test-driven-development/SKILL.md": {
+    "original_ref": "product_management/skills/user-story/SKILL.md",
+    "new": [
+      "skills/automatic-test-generation/SKILL.md",
+      "skills/bug-fix-workflow/SKILL.md",
+      "skills/clean-code-csharp/SKILL.md"
+    ]
+  },
+  "software_developer/skills/test-driven-development/SKILL.md#2": {
+    "original_ref": "launch.json",
+    "new": [
+      "skills/human-readable-tests/assets/python/launch.json",
+      "skills/human-readable-tests/assets/typescript/launch.json"
+    ]
+  },
+  "software_developer/skills/test-driven-development/SKILL.md#3": {
+    "original_ref": "product_management/skills/user-story/SKILL.md",
+    "new": [
+      "skills/automatic-test-generation/SKILL.md",
+      "skills/bug-fix-workflow/SKILL.md",
+      "skills/clean-code-csharp/SKILL.md"
+    ]
+  },
+  "software_developer/skills/test-driven-development/template.md": {
+    "original_ref": "product_management/skills/user-story/SKILL.md",
+    "new": [
+      "skills/automatic-test-generation/SKILL.md",
+      "skills/bug-fix-workflow/SKILL.md",
+      "skills/clean-code-csharp/SKILL.md"
+    ]
+  },
+  "software_developer/skills/testing-csharp/SKILL.md": {
+    "original_ref": "launch.json",
+    "new": [
+      "skills/human-readable-tests/assets/python/launch.json",
+      "skills/human-readable-tests/assets/typescript/launch.json"
+    ]
+  },
+  "software_developer/skills/testing-python/SKILL.md": {
+    "original_ref": "case_runner.py",
+    "new": [
+      "skills/human-readable-tests/assets/python/case_runner.py",
+      "skills/human-readable-tests/assets/odin/case_runner.odin",
+      "skills/human-readable-tests/assets/csharp/CaseRunner.cs"
+    ]
+  },
+  "software_developer/skills/testing-python/SKILL.md#2": {
+    "original_ref": "test_late_fee_cases.py",
+    "new": [
+      "skills/human-readable-tests/assets/python/test_late_fee_cases.py",
+      "skills/human-readable-tests/assets/python/late_fees.py"
+    ]
+  },
+  "software_developer/skills/testing-svelte5/SKILL.md": {
+    "original_ref": ".svelte.ts",
+    "new": [
+      "skills/human-readable-tests/assets/svelte5/case-runner.svelte.test.ts",
+      "skills/human-readable-tests/assets/svelte5/lateFeesViewModel.svelte.ts"
+    ]
+  },
+  "software_developer/skills/testing-svelte5/SKILL.md#2": {
+    "original_ref": ".svelte.ts",
+    "new": [
+      "skills/human-readable-tests/assets/svelte5/case-runner.svelte.test.ts",
+      "skills/human-readable-tests/assets/svelte5/lateFeesViewModel.svelte.ts"
+    ]
+  },
+  "software_developer/skills/testing-svelte5/SKILL.md#3": {
+    "original_ref": ".svelte.ts",
+    "new": [
+      "skills/human-readable-tests/assets/svelte5/case-runner.svelte.test.ts",
+      "skills/human-readable-tests/assets/svelte5/lateFeesViewModel.svelte.ts"
+    ]
+  },
+  "software_developer/skills/testing-svelte5/SKILL.md#4": {
+    "original_ref": "outputs/view_model.json",
+    "new": []
+  },
+  "software_developer/skills/testing-svelte5/SKILL.md#5": {
+    "original_ref": "outputs/rendered.txt",
+    "new": [
+      "README.md",
+      "skills/human-readable-tests/assets/README.md",
+      "skills/human-readable-tests/examples/cases/overdue-invoice-fees/README.md"
+    ]
+  },
+  "software_developer/skills/testing-svelte5/SKILL.md#6": {
+    "original_ref": "outputs/a11y_tree.txt",
+    "new": []
+  },
+  "software_developer/skills/testing-svelte5/SKILL.md#7": {
+    "original_ref": "launch.json",
+    "new": [
+      "skills/human-readable-tests/assets/python/launch.json",
+      "skills/human-readable-tests/assets/typescript/launch.json"
+    ]
+  },
+  "software_developer/skills/testing-typescript/SKILL.md": {
+    "original_ref": "run-case.ts",
+    "new": [
+      "skills/human-readable-tests/assets/typescript/run-case.ts",
+      "skills/simple-english/references/use-cases.md"
+    ]
+  },
+  "software_developer/skills/testing-typescript/SKILL.md#2": {
+    "original_ref": "case-runner.test.ts",
+    "new": [
+      "skills/human-readable-tests/assets/typescript/case-runner.test.ts",
+      "skills/human-readable-tests/assets/svelte5/case-runner.svelte.test.ts",
+      "skills/human-readable-tests/assets/csharp/CaseRunnerTests.cs"
+    ]
+  },
+  "software_developer/skills/testing-typescript/SKILL.md#3": {
+    "original_ref": "package.scripts.json",
+    "new": [
+      "skills/human-readable-tests/assets/typescript/package.scripts.json"
+    ]
+  },
+  "software_developer/skills/testing-typescript/SKILL.md#4": {
+    "original_ref": "launch.json",
+    "new": [
+      "skills/human-readable-tests/assets/python/launch.json",
+      "skills/human-readable-tests/assets/typescript/launch.json"
+    ]
+  },
+  "software_developer/skills/testing-typescript/SKILL.md#5": {
+    "original_ref": "run-case.ts",
+    "new": [
+      "skills/human-readable-tests/assets/typescript/run-case.ts",
+      "skills/simple-english/references/use-cases.md"
+    ]
+  },
+  "software_developer/skills/testing-typescript/SKILL.md#6": {
+    "original_ref": "run-case.ts",
+    "new": [
+      "skills/human-readable-tests/assets/typescript/run-case.ts",
+      "skills/simple-english/references/use-cases.md"
+    ]
+  },
+  "software_developer/subagents/lpm-developer.md": {
+    "original_ref": "docs/profiles.md",
+    "new": [
+      "subagents/bug-fixer.md"
+    ]
+  }
+}

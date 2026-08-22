@@ -114,10 +114,10 @@ internal sealed class InMemoryInvoiceRepository : IInvoiceRepository
 {
     private readonly Dictionary<string, Invoice> _byId;
     public InMemoryInvoiceRepository(params Invoice[] invoices) =>
-        _byId = invoices.ToDictionary(i => i.InvoiceId);
+        this._byId = invoices.ToDictionary(i => i.InvoiceId);
 
-    public Invoice? Get(string invoiceId) => _byId.GetValueOrDefault(invoiceId);
-    public void Save(Invoice invoice) => _byId[invoice.InvoiceId] = invoice;
+    public Invoice? Get(string invoiceId) => this._byId.GetValueOrDefault(invoiceId);
+    public void Save(Invoice invoice) => this._byId[invoice.InvoiceId] = invoice;
 }
 ```
 

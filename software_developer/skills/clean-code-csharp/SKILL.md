@@ -1,12 +1,14 @@
 ---
 name: clean-code-csharp
-description: Idiomatic C# for the clean-code-developer standard, tuned for game development — records and readonly structs instead of dictionaries, a hard LINQ allocation policy for hot paths, assembly-definition boundaries, MonoBehaviour-free domain logic, injected dependencies without singleton sprawl, Burst/Jobs vectorization, NUnit. Use before writing or refactoring any C#, Unity or otherwise.
+description: Idiomatic C# for the clean-code-developer standard, tuned for game development — records and readonly structs instead of dictionaries, a hard LINQ allocation policy for hot paths, assembly-definition boundaries, MonoBehaviour-free domain logic, pure rules with effects hoisted into the MonoBehaviour, single-exit methods and switch expressions, mandatory explicit `this.` on instance state, injected dependencies without singleton sprawl, Burst/Jobs vectorization, NUnit. Use before writing or refactoring any C#, Unity or otherwise.
 type: reference
 theme: code-craft
 best_for:
   - "Writing Unity game code that does not allocate per frame"
   - "Deciding whether LINQ is acceptable in a given piece of C#"
   - "Structuring a Unity project so the logic is testable without the engine"
+  - "Rewriting a method with four returns into one result and one exit"
+  - "Configuring .editorconfig so the tools require this. instead of deleting it"
 ---
 
 ## Purpose
@@ -91,7 +93,7 @@ public void Tick(float deltaTime) { ... }
 
 ```csharp
 // No — three iterator allocations, a closure, and a boxed enumerator, every frame
-var nearest = _enemies
+var nearest = this._enemies
     .Where(e => e.IsAlive && Vector3.Distance(e.Position, playerPos) < AggroRadius)
     .OrderBy(e => Vector3.Distance(e.Position, playerPos))
     .FirstOrDefault();
@@ -99,9 +101,9 @@ var nearest = _enemies
 // Yes — zero allocations, one pass, and it reads fine
 Enemy nearest = null;
 float nearestSqr = AggroRadiusSqr;
-for (int i = 0; i < _enemies.Count; i++)
+for (int i = 0; i < this._enemies.Count; i++)
 {
-    Enemy enemy = _enemies[i];
+    Enemy enemy = this._enemies[i];
     if (!enemy.IsAlive) continue;
 
     float sqr = (enemy.Position - playerPos).sqrMagnitude;
@@ -191,16 +193,16 @@ public Money PriceOrder(IReadOnlyList<OrderLine> lines, PricingOptions options);
 
 ```csharp
 // No
-if (other.CompareTag("Player") && _hits > 3)
-    _animator.SetTrigger("Die");
+if (other.CompareTag("Player") && this._hits > 3)
+    this._animator.SetTrigger("Die");
 
 // Yes
 private const string PlayerTag = "Player";
 private const int HitsBeforeDeath = 3;
 private static readonly int DieTrigger = Animator.StringToHash("Die");
 
-if (other.CompareTag(PlayerTag) && _hits > HitsBeforeDeath)
-    _animator.SetTrigger(DieTrigger);
+if (other.CompareTag(PlayerTag) && this._hits > HitsBeforeDeath)
+    this._animator.SetTrigger(DieTrigger);
 ```
 
 - `const` for compile-time values, `static readonly` for everything else
@@ -254,9 +256,11 @@ public sealed class EnemyView : MonoBehaviour
 
     public void ApplyDamage(DamageEvent damage)
     {
-        DamageResult result = DamageResolver.Resolve(_health, damage, _armor.ToProfile());
-        _health = result.Health;
-        if (result.IsDead) _animator.SetTrigger(DieTrigger);
+        DamageResult result = DamageResolver.Resolve(
+            this._health, damage, this._armor.ToProfile());
+
+        this._health = result.Health;
+        if (result.IsDead) this._animator.SetTrigger(DieTrigger);
     }
 }
 ```
@@ -285,8 +289,8 @@ public sealed class ChargeInvoice
 
     public ChargeInvoice(IPaymentGateway gateway, IClock clock)
     {
-        _gateway = gateway;
-        _clock = clock;
+        this._gateway = gateway;
+        this._clock = clock;
     }
 
     public ChargeResult Execute(ChargeRequest request) { ... }
@@ -304,8 +308,8 @@ public sealed class EnemySpawner : MonoBehaviour
 
     public void Construct(IEnemyFactory factory, IClock clock)
     {
-        _factory = factory;
-        _clock = clock;
+        this._factory = factory;
+        this._clock = clock;
     }
 }
 ```
@@ -326,6 +330,100 @@ public sealed class EnemySpawner : MonoBehaviour
 
 ---
 
+## Explicit `this.`
+
+**House rule, and a deliberate departure from default C# style: every access to
+an instance field or property is written `this.`** — reads as well as writes, in
+every member including constructors and Unity lifecycle methods. Field naming
+keeps the `_` prefix, so it is `this._health`, not `this.health`.
+
+```csharp
+// No — is `health` a field, a local or a parameter? You scroll up to find out.
+public void ApplyDamage(DamageEvent damage)
+{
+    DamageResult result = DamageResolver.Resolve(_health, damage, _armor.ToProfile());
+    _health = result.Health;
+}
+
+// Yes — every instance access announces itself at the start of the token
+public void ApplyDamage(DamageEvent damage)
+{
+    DamageResult result = DamageResolver.Resolve(
+        this._health, damage, this._armor.ToProfile());
+
+    this._health = result.Health;
+}
+```
+
+The compiler does not need this and the default analyzer configuration removes
+it. Write it anyway, for reasons that are about reading rather than compiling:
+
+- **An assignment starting with `this.` is visibly a mutation of the object.**
+  That is what makes *Instance methods compute; one place commits* checkable at a
+  glance: the commit block is the run of lines that begin with `this.`, and a
+  `this.` anywhere else in the method is the hidden write the rule forbids.
+- **A read starting with `this.` is visibly a hidden input.** "Does this method
+  have inputs its signature does not declare?" becomes a text search instead of a
+  judgement call — which is the same trade every other rule in this file makes.
+- **It does not depend on knowing the naming convention.** The `_` prefix covers
+  private fields and nothing else: properties, `protected` fields, and any file
+  that has drifted from the convention are all unmarked without `this.`.
+- **The two markers say different things.** `this.` says *instance*; `_` says
+  *private field rather than property*. Keep both — `this._gateway` and
+  `this.Score` read differently on purpose.
+
+The rule, precisely:
+
+- **Fields and properties: always.** `this._health`, `this._gateway`, `this.Score`.
+- **Method calls: optional.** A call is already visibly a call, and the
+  parentheses do the work the `this.` would. Pick one style per file and hold it;
+  do not un-qualify method calls in a file that qualifies them.
+- **`static` members are never `this.`**, and the compiler enforces that. Treat it
+  as a signal in the other direction: an unqualified identifier that is not a
+  local, a parameter or a constant is either static or a bug.
+- **C# 12 primary constructors do not play.** A captured primary-constructor
+  parameter has no `this.` form at all, so a class using one has instance state
+  that this rule cannot mark. In a class with real behaviour, declare the field
+  and assign it in the constructor body; keep primary constructors for records
+  and for pure data carriers.
+- **Object initialisers, `with` expressions and extension methods are
+  unaffected** — there is no `this` in scope to write.
+
+### Making the tools agree
+
+This is the one place in this file where the default analyzer configuration is
+wrong for the house style, and the fix is to **change the rule, not to suppress
+it**. IDE0003 ("remove `this` qualification") fires only because the default
+`.editorconfig` says qualification is off. Flip the settings and IDE0009 starts
+flagging the *missing* `this.` instead:
+
+```ini
+[*.cs]
+dotnet_style_qualification_for_field    = true:warning
+dotnet_style_qualification_for_property = true:warning
+dotnet_style_qualification_for_event    = true:warning
+dotnet_style_qualification_for_method   = false:silent
+```
+
+With those in place `dotnet format` **adds** `this.` rather than stripping it, and
+`dotnet build -warnaserror` makes the rule a build failure instead of a review
+comment. That is the agent file's "leave the tools armed" principle applied to a
+style chosen deliberately: configure the rule, never `#pragma warning disable
+IDE0003`.
+
+- **Rider / ReSharper needs its own keys** in the same `.editorconfig`, or it
+  greys out every `this.` as redundant and offers to delete it:
+  `resharper_instance_members_qualify_members = field, property, event` and
+  `resharper_instance_members_qualify_declared_in = this_class, base_class`.
+- **If the project uses StyleCop**, SA1101 (`PrefixLocalCallsWithThis`) is this
+  rule — but it also demands `this.` on method calls, so enable it only if you
+  want that half too. Pair it with SX1309 enabled and SA1309 disabled, or
+  StyleCop will reject the `_` prefix.
+- **Unity projects**: put the `.editorconfig` at the project root so it applies to
+  every assembly definition, and re-generate the solution after changing it.
+
+---
+
 ## Functional C#
 
 - `static` methods with no captured state for anything that is a calculation.
@@ -343,6 +441,140 @@ dependency, no `Func<>` chains — every `Func<>` you store is a delegate alloca
 and an indirection the JIT cannot inline. `Enumerable`-heavy "functional" C# and
 game performance are in direct conflict; when they meet, performance wins in the
 red zone and clarity wins in the green zone.
+
+### Effects rise, logic sinks
+
+The agent file's rule, in the shape C# and Unity give it. The domain split above
+is the same rule at assembly scale; this is it at method scale.
+
+```csharp
+// No — the rule cannot run without a MonoBehaviour, a clock and an audio source
+public void TakeDamage(DamageEvent damage)
+{
+    float armor = this._armorAsset.Value;
+    int applied = Mathf.Max(0, damage.Amount - Mathf.RoundToInt(armor));
+    this._health -= applied;                        // effect in the leaf
+    if (this._health <= 0)                          // effect in the leaf
+        this._audio.PlayOneShot(this._deathClip);
+    this._lastHitAt = Time.time;                    // ambient clock in the leaf
+}
+
+// Yes — the rule is a static function over values; the MonoBehaviour commits
+public static class DamageResolver
+{
+    public static DamageResult Resolve(Health health, DamageEvent damage, ArmorProfile armor)
+        => ...;                                          // pure, EditMode-testable
+}
+
+public void TakeDamage(DamageEvent damage)               // adapter: no rules in it
+{
+    DamageResult result = DamageResolver.Resolve(
+        this._health, damage, this._armor.ToProfile());
+
+    this._health    = result.Health;                // the commit block: every
+    this._lastHitAt = Time.time;                    // line starts with `this.`
+    if (result.IsDead) this._audio.PlayOneShot(this._deathClip);
+}
+```
+
+- **`static` methods with no captured state are the pure layer.** If a private
+  method never touches a field, make it `static` — the compiler then proves it,
+  and Roslyn's CA1822 will nag you into it.
+- **`Time`, `Input`, `Random`, `Physics`, `Debug.Log`, `PlayerPrefs`,
+  `Instantiate`, `Destroy` and every `SetTrigger` / `SetFloat` are effects.** They
+  belong in the MonoBehaviour, never below it. Domain code takes `float deltaTime`
+  and a seeded RNG as parameters.
+- **Return a decision, not `void`.** A step that computes what should happen —
+  `DamageResult`, `SpawnRequest`, a `readonly record struct` of the next state —
+  lets the adapter perform the effect and lets a test assert without a scene.
+  This is the same rule as *Instance methods compute; one place commits*.
+- **`Update` is a shell, not a place for rules.** The good `Update` reads input
+  and time, calls one pure `Step(state, input, dt)`, writes the result back, and
+  pushes it into the engine. `Debug.Log` inside a domain method is the smell that
+  the method is at the wrong altitude.
+- **The hot-path exception, and its limit.** Returning a fresh object per entity
+  per frame allocates, so a red-zone system mutates a struct in place or writes
+  into a preallocated buffer. That is a purity exemption, not an effect exemption:
+  keep the write in the system that owns the buffer, take everything else as a
+  parameter, and never let engine calls or logging leak into the inner method.
+  `ref` a `readonly record struct` through, or return it by value — a small struct
+  returned by value costs nothing.
+
+### One way out
+
+C# has better single-exit tools than most languages, so this rule is usually a
+free win rather than a trade.
+
+```csharp
+// No — four exits, and a state write hiding between two of them
+private bool ShouldTick()
+{
+    if (this._entityFactory == null || this._simWorld == null)
+        return false;
+    if (!this._isPaused)
+        return true;
+    if (!this._pendingStep)
+        return false;
+    this._pendingStep = false;
+
+    return true;
+}
+
+// Yes — one exit; the branches enumerate the cases
+private bool ShouldTick()
+{
+    bool shouldTick = true;
+
+    if (this._entityFactory == null || this._simWorld == null)
+    {
+        shouldTick = false;
+    }
+    else if (this._isPaused)
+    {
+        if (!this._pendingStep)
+            shouldTick = false;
+        else
+            this._pendingStep = false;
+    }
+
+    return shouldTick;
+}
+```
+
+- **`switch` expressions are the ideal form** — one `return`, exhaustive, and the
+  compiler warns on a missing enum case. Reach for them before an `if` ladder:
+
+  ```csharp
+  public static decimal FeeFor(AccountTier tier) => tier switch
+  {
+      AccountTier.Free       => 0m,
+      AccountTier.Pro        => ProMonthlyFee,
+      AccountTier.Enterprise => EnterpriseMonthlyFee,
+      _ => throw new ArgumentOutOfRangeException(nameof(tier), tier, null),
+  };
+  ```
+
+  Every arm is one conceptual exit; that is the single-exit rule satisfied, not
+  broken. The same goes for an expression-bodied member and a ternary.
+- **Pattern matching collapses the ladder**: `obj is Circle { Radius: > 0 } c`,
+  relational and `or`/`and` patterns, and property patterns turn a chain of
+  early-return type checks into one expression.
+- **`TryX(out T)` is the single-exit form of "it might not be there"** — one
+  `bool success` set in the branches, one `return success` at the end. Do not
+  scatter `return false` through it.
+- **In a search loop, set the result and `break`.** The nearest-enemy loop in the
+  LINQ section is the shape: one `Enemy nearest`, assigned in the loop, returned
+  once. `continue` is not an exit point.
+- **`Result<T>` / a `readonly record struct` outcome** beats returning early with
+  a sentinel from three places.
+- **Do not fight `using` and `try`/`finally`.** Deterministic cleanup is what they
+  are for; a single exit does not mean a manual cleanup block at the bottom.
+- **If avoiding the early return pushes you past three levels of nesting, split
+  the method.** The nesting is the finding, not the returns.
+- **Unity null is the exception that must stay explicit.** `this._target?.Foo()`
+  and `this._target ?? this._fallback` bypass the overloaded `==` and lie about
+  destroyed objects; write the `== null` check into a branch that sets the
+  result.
 
 ---
 
@@ -414,7 +646,10 @@ dotnet test
   Nullable reference types are what make "no null sentinels" checkable.
 - `.editorconfig` with the Roslyn analyzer rules turned on; Unity supports Roslyn
   analyzers per assembly definition — that is where you can make "no LINQ in this
-  assembly" an actual build error for a hot-path assembly.
+  assembly" an actual build error for a hot-path assembly. It is also where the
+  `dotnet_style_qualification_for_*` settings live — see *Explicit `this.`*;
+  without them `dotnet format` will strip every `this.` this file asks you to
+  write.
 - Rider / ReSharper inspections catch the allocation patterns (closure allocation,
   boxed enumerator, delegate allocation) that no compiler warning covers. The
   "Heap Allocations Viewer" is the fastest way to see this file's LINQ section in
@@ -449,3 +684,9 @@ dotnet test
   surprising times — no I/O, no allocation-heavy work there.
 - **`float` equality and accumulated `deltaTime` drift** — compare with an epsilon
   constant, and prefer a fixed timestep for anything that must be deterministic.
+- **`dotnet format` strips `this.` under the default `.editorconfig`**, silently
+  reverting the *Explicit `this.`* rule across the whole repo in one command. Set
+  the qualification options before running the formatter on an existing project.
+- **A C# 12 primary constructor hides state from the `this.` rule** — the captured
+  parameter is instance state with no qualified form. Use an explicit field in any
+  class with behaviour.

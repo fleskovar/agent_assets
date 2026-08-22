@@ -87,19 +87,13 @@ This workflow orchestrates **6 phases** over **2-4 weeks**, using multiple compo
 
 ### Activities
 
-**1. Run Positioning Workshop**
-- **Use:** `skills/positioning-workshop/SKILL.md` (interactive)
-- **Participants:** PM, product leadership, marketing, sales
-- **Duration:** 90 minutes
-- **Output:** Draft positioning statement
-
-**2. Define Proto-Personas**
+**1. Define Proto-Personas**
 - **Use:** `skills/proto-persona/SKILL.md` (component)
 - **Participants:** PM, design, customer-facing teams
 - **Duration:** 60 minutes
 - **Output:** 1-3 proto-personas (hypothesis-driven)
 
-**3. Map Jobs-to-be-Done**
+**2. Map Jobs-to-be-Done**
 - **Use:** `skills/jobs-to-be-done/SKILL.md` (component)
 - **Participants:** PM, design
 - **Duration:** 60 minutes
@@ -218,13 +212,6 @@ This workflow orchestrates **6 phases** over **2-4 weeks**, using multiple compo
 - **Duration:** 60 minutes
 - **Output:** Quarterly or release-based roadmap (Q1: Epics A, B; Q2: Epics C, D, E)
 
-**4. Map TAM/SAM/SOM (Optional)**
-- **Use:** `skills/tam-sam-som-calculator/SKILL.md` (interactive)
-- **When to use:** For exec presentations, fundraising, or market sizing
-- **Participants:** PM, business ops
-- **Duration:** 60 minutes
-- **Output:** Market size projections with citations
-
 ---
 
 ## Phase 5: Stakeholder Alignment & Communication (Week 3)
@@ -270,55 +257,6 @@ This workflow orchestrates **6 phases** over **2-4 weeks**, using multiple compo
 - **Participants:** PM, engineering
 - **Duration:** 60 minutes
 - **Output:** Sprint backlog or release plan
-
----
-
-## Complete Workflow: End-to-End Summary
-
-```
-Week 1:
-├─ Day 1-2: Positioning & Market Context
-│  ├─ skills/positioning-workshop/SKILL.md (90 min)
-│  ├─ skills/proto-persona/SKILL.md (60 min)
-│  └─ skills/jobs-to-be-done/SKILL.md (60 min)
-│
-├─ Day 3-5: Problem Framing & Validation
-│  ├─ skills/problem-framing-canvas/SKILL.md (120 min)
-│  ├─ skills/problem-statement/SKILL.md (30 min)
-│  └─ [Optional] skills/customer-journey-mapping-workshop/SKILL.md (90 min)
-│
-└─ Decision: Validate problem? (if NO, +1 week discovery)
-
-Week 2:
-├─ Day 1-3: Solution Exploration
-│  ├─ skills/opportunity-solution-tree/SKILL.md (90 min)
-│  ├─ skills/epic-hypothesis/SKILL.md (60 min per epic)
-│  └─ [Optional] skills/user-story-mapping-workshop/SKILL.md (120 min)
-│
-├─ Decision: Test solutions? (if YES, +1-2 weeks experiments)
-│
-└─ Day 4-5: Prioritization & Roadmap
-   ├─ skills/prioritization-advisor/SKILL.md (30 min)
-   ├─ Score & prioritize epics (90 min)
-   ├─ Sequence roadmap (60 min)
-   └─ [Optional] skills/tam-sam-som-calculator/SKILL.md (60 min)
-
-Week 3:
-└─ Stakeholder Alignment
-   ├─ Present strategy (60 min)
-   └─ Refine based on feedback (1-2 days)
-
-Week 4:
-└─ Execution Planning
-   ├─ skills/epic-breakdown-advisor/SKILL.md (90 min)
-   ├─ skills/user-story/SKILL.md (30 min per story)
-   └─ Plan first sprint (60 min)
-```
-
-**Total Time Investment:**
-- **Minimum:** 2 weeks (no discovery/experiments)
-- **Typical:** 3 weeks (includes 1 round of validation)
-- **Maximum:** 4-6 weeks (includes discovery interviews + experiments)
 
 ---
 
@@ -386,7 +324,6 @@ Mini example excerpt:
 ### Related Skills (Orchestrated by This Workflow)
 
 **Phase 1:**
-- `skills/positioning-workshop/SKILL.md` (interactive)
 - `skills/proto-persona/SKILL.md` (component)
 - `skills/jobs-to-be-done/SKILL.md` (component)
 
@@ -404,7 +341,6 @@ Mini example excerpt:
 
 **Phase 4:**
 - `skills/prioritization-advisor/SKILL.md` (interactive)
-- `skills/tam-sam-som-calculator/SKILL.md` (interactive, optional)
 
 **Phase 6:**
 - `skills/epic-breakdown-advisor/SKILL.md` (interactive)

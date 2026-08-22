@@ -439,9 +439,9 @@ After collecting responses, the agent recommends a framework:
 ## References
 
 ### Related Skills
-- `user-story.md` — Prioritized features become user stories
-- `epic-hypothesis.md` — Prioritized epics validated with experiments
-- `recommendation-canvas.md` — Business outcomes inform prioritization
+- `skills\user-story\SKILL.md` — Prioritized features become user stories
+- `skills\epic-hypothesis\SKILL.md` — Prioritized epics validated with experiments
+
 
 ### External Frameworks
 - Intercom, *RICE Prioritization* (2016) — Origin of RICE framework
