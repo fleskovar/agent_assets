@@ -17,7 +17,7 @@ one base package and some add-on packages. Install the base and the add-ons that
 | `software-developer-svelte5` | The same three guides for Svelte 5. Also installs `software-developer-typescript` |
 | `product-management` | **Base.** simple-english and workshop-facilitation |
 | `product-management-artifacts` | Discovery, problem framing, PRDs, user stories, story maps, strategy and roadmaps |
-| `apm-authoring` | How to write APM packages and keep an APM marketplace up to date |
+| `apm-authoring` | How to write APM packages, ship them inside your own tool, and keep an APM marketplace up to date |
 
 ## Install
 

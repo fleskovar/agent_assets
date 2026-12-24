@@ -3,6 +3,6 @@ version: 2.0.0
 description: >-
   How to write APM packages and how to keep an APM marketplace up to date: package
   layout, manifests, always-on instructions, MCP servers, local tests, catalog
-  updates and releases.
+  updates and releases. Also how to ship a package inside your own tool.
 author: fleskovar
 includes: auto

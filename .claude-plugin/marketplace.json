@@ -114,7 +114,7 @@
     },
     {
       "name": "apm-authoring",
-      "description": "How to write APM packages and how to keep an APM marketplace up to date: package layout, manifests, always-on instructions, MCP servers, local tests, catalog updates and releases.",
+      "description": "How to write APM packages and how to keep an APM marketplace up to date: package layout, manifests, always-on instructions, MCP servers, local tests, catalog updates and releases. Also how to ship a package inside your own tool.",
       "version": "2.0.0",
       "tags": [
         "apm",

@@ -1,6 +1,6 @@
 ---
 name: apm-package-authoring
-description: Write or change a package for APM, the Microsoft Agent Package Manager (`apm`). Use when the task is to create an APM package, add a skill, agent, instruction or MCP server to one, write a package `apm.yml`, split a package into a base and add-ons, or find out why a packaged file does not reach the harness. To list or release a package in a marketplace, use apm-marketplace.
+description: Write or change a package for APM, the Microsoft Agent Package Manager (`apm`). Use when the task is to create an APM package, add a skill, agent, instruction or MCP server to one, write a package `apm.yml`, split a package into a base and add-ons, or find out why a packaged file does not reach the harness. To list or release a package in a marketplace, use apm-marketplace. To ship a package inside a CLI, library or app, use apm-ship-with-tool.
 ---
 
 # Write an APM package
