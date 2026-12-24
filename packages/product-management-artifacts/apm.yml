@@ -1,0 +1,9 @@
+name: product-management-artifacts
+version: 2.0.0
+description: >-
+  The product-management method: discovery, problem framing, testable hypotheses,
+  PRDs, user stories, story maps, strategy and roadmaps. Install it together with
+  product-management.
+author: deanpeters
+# One package, not several: these skills cite each other throughout.
+includes: auto

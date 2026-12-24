@@ -1,0 +1,128 @@
+{
+  "name": "agent-assets",
+  "owner": {
+    "name": "fleskovar",
+    "url": "https://github.com/fleskovar"
+  },
+  "plugins": [
+    {
+      "name": "software-developer",
+      "description": "Common part of the software-developer packages: craft agents, test-driven development, human-readable tests, the defect loop, ponytail and simple-english.",
+      "version": "2.0.0",
+      "tags": [
+        "clean-code",
+        "testing",
+        "tdd",
+        "bug-fixing"
+      ],
+      "category": "development",
+      "source": "./packages/software-developer"
+    },
+    {
+      "name": "software-developer-csharp",
+      "description": "C# guides, including Unity and game development: clean code, design patterns and testing with xUnit and the Unity Test Framework. Install it together with software-developer.",
+      "version": "2.0.0",
+      "tags": [
+        "csharp",
+        "unity",
+        "clean-code",
+        "design-patterns",
+        "testing"
+      ],
+      "category": "development",
+      "source": "./packages/software-developer-csharp"
+    },
+    {
+      "name": "software-developer-odin",
+      "description": "Odin guides, including raylib game development: clean code, design patterns and testing with core:testing. Install it together with software-developer.",
+      "version": "2.0.0",
+      "tags": [
+        "odin",
+        "raylib",
+        "clean-code",
+        "design-patterns",
+        "testing"
+      ],
+      "category": "development",
+      "source": "./packages/software-developer-odin"
+    },
+    {
+      "name": "software-developer-python",
+      "description": "Python guides: clean code, design patterns and testing with pytest and hypothesis, ruff and mypy. Install it together with software-developer.",
+      "version": "2.0.0",
+      "tags": [
+        "python",
+        "clean-code",
+        "design-patterns",
+        "testing"
+      ],
+      "category": "development",
+      "source": "./packages/software-developer-python"
+    },
+    {
+      "name": "software-developer-typescript",
+      "description": "TypeScript and JavaScript guides: clean code, design patterns and testing with Vitest, fast-check and MSW. Install it together with software-developer.",
+      "version": "2.0.0",
+      "tags": [
+        "typescript",
+        "javascript",
+        "clean-code",
+        "design-patterns",
+        "testing"
+      ],
+      "category": "development",
+      "source": "./packages/software-developer-typescript"
+    },
+    {
+      "name": "software-developer-svelte5",
+      "description": "Svelte 5 guides: clean code with runes, design patterns and testing. Brings in the TypeScript guides that it builds on. Install it together with software-developer.",
+      "version": "2.0.0",
+      "tags": [
+        "svelte",
+        "typescript",
+        "clean-code",
+        "design-patterns",
+        "testing"
+      ],
+      "category": "development",
+      "source": "./packages/software-developer-svelte5"
+    },
+    {
+      "name": "product-management",
+      "description": "Common part of the product-management packages: simple-english writing and the facilitation protocol that the interactive skills share.",
+      "version": "2.0.0",
+      "tags": [
+        "writing",
+        "facilitation"
+      ],
+      "category": "product-management",
+      "source": "./packages/product-management"
+    },
+    {
+      "name": "product-management-artifacts",
+      "description": "The product-management method: discovery, problem framing, testable hypotheses, PRDs, user stories, story maps, strategy and roadmaps. Install it together with product-management.",
+      "version": "2.0.0",
+      "tags": [
+        "discovery",
+        "problem-framing",
+        "prd",
+        "user-stories",
+        "roadmap"
+      ],
+      "category": "product-management",
+      "source": "./packages/product-management-artifacts"
+    },
+    {
+      "name": "apm-authoring",
+      "description": "How to write APM packages and how to keep an APM marketplace up to date: package layout, manifests, always-on instructions, MCP servers, local tests, catalog updates and releases.",
+      "version": "2.0.0",
+      "tags": [
+        "apm",
+        "packages",
+        "marketplace"
+      ],
+      "category": "development",
+      "source": "./packages/apm-authoring"
+    }
+  ]
+}

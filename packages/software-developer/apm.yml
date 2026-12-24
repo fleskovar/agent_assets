@@ -1,0 +1,8 @@
+name: software-developer
+version: 2.0.0
+description: >-
+  Common part of the software-developer packages: craft agents, test-driven
+  development, human-readable tests, the defect loop, ponytail and
+  simple-english.
+author: FL
+includes: auto

@@ -1,0 +1,51 @@
+name: agent-assets
+version: 2.0.0
+description: Skills, agents and instructions for software development and product management.
+author: fleskovar
+license: MIT
+
+# "apm pack" writes .claude-plugin/marketplace.json from this block. Commit both files.
+# Each package keeps the same version as this file. Descriptions come from the packages.
+marketplace:
+  owner:
+    name: fleskovar
+    url: https://github.com/fleskovar
+  outputs:
+    claude: {}
+  packages:
+    - name: software-developer
+      source: ./packages/software-developer
+      category: development
+      tags: [clean-code, testing, tdd, bug-fixing]
+    - name: software-developer-csharp
+      source: ./packages/software-developer-csharp
+      category: development
+      tags: [csharp, unity, clean-code, design-patterns, testing]
+    - name: software-developer-odin
+      source: ./packages/software-developer-odin
+      category: development
+      tags: [odin, raylib, clean-code, design-patterns, testing]
+    - name: software-developer-python
+      source: ./packages/software-developer-python
+      category: development
+      tags: [python, clean-code, design-patterns, testing]
+    - name: software-developer-typescript
+      source: ./packages/software-developer-typescript
+      category: development
+      tags: [typescript, javascript, clean-code, design-patterns, testing]
+    - name: software-developer-svelte5
+      source: ./packages/software-developer-svelte5
+      category: development
+      tags: [svelte, typescript, clean-code, design-patterns, testing]
+    - name: product-management
+      source: ./packages/product-management
+      category: product-management
+      tags: [writing, facilitation]
+    - name: product-management-artifacts
+      source: ./packages/product-management-artifacts
+      category: product-management
+      tags: [discovery, problem-framing, prd, user-stories, roadmap]
+    - name: apm-authoring
+      source: ./packages/apm-authoring
+      category: development
+      tags: [apm, packages, marketplace]
