@@ -1,0 +1,4 @@
+worktree:
+  link: []                       # for example [node_modules]
+  copy: []                       # for example [.env]
+  run: ["lpm worktree link"]     # the agents in a worktree can read the board

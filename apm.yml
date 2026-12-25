@@ -81,6 +81,10 @@ marketplace:
       source: ./packages/dev-flow-verification
       category: development
       tags: [verification, feature-map, end-to-end, evidence, formal-verification]
+    - name: agent-orchestrator
+      source: ./packages/agent-orchestrator
+      category: productivity
+      tags: [orchestration, multi-agent, model-routing, light-plan, tickets]
     - name: technical-writing
       source: ./packages/technical-writing
       category: productivity

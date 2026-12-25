@@ -1,0 +1,7 @@
+session_type: senior-developer
+identity: ID_OF_SENIOR
+provider: { command: [agent, provider, lpm] }
+idle_timeout: 8h
+ticket_timeout: 90m
+max_turns: 3     # no max_cost: a subscription reports no cost
+escalate: { to: ID_OF_SUPERVISOR, kind: agent, support_ticket: true }

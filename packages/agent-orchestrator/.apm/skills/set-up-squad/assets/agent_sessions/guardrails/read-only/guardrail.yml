@@ -1,0 +1,3 @@
+description: The supervisor changed no file
+use: command
+options: { run: 'test -z "$(git status --porcelain)" || { git status --short; echo "Restore these files."; exit 1; }' }

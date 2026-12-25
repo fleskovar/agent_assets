@@ -1,0 +1,14 @@
+description: Writes the general code
+model: opencode/deepseek-v4.1-flash          # DeepSeek V4.1 Flash 1214
+effort: max
+opencode:
+  agents:
+    explore: { model: opencode/muse-ember-1.1#max }
+apm:
+  - fleskovar/agent_assets/packages/software-developer
+permissions:
+  - { action: shell, resource: "gh *", effect: deny }
+setup:
+  - git fetch --quiet origin
+  - git merge --quiet --ff-only origin/main || true   # get the merged features of the other developers
+guardrails: [tests]

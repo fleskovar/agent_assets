@@ -1,0 +1,3 @@
+description: Each commit that the supervisor reviewed is in main
+use: command
+options: { run: 'git fetch --quiet origin && test -z "$(git log --no-merges --oneline origin/main..HEAD)" || { echo "main does not contain the reviewed commits. If you approve them, merge the pull request. If you request changes, create the correction tickets and run: git reset --hard origin/main"; exit 1; }' }
