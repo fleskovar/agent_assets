@@ -1,0 +1,4 @@
+[project]
+name = "slugs"
+version = "1.4.2"
+requires-python = ">=3.10"

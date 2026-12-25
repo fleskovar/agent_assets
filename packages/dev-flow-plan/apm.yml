@@ -1,5 +1,5 @@
 name: dev-flow-plan
-version: 3.0.0
+version: 3.1.0
 description: >-
   From idea to agent-ready tickets: requirements interviews, research, prototypes,
   specs, tickets with blocking edges, and issue triage. Also installs dev-flow.

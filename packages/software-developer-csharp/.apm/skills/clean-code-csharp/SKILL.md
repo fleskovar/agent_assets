@@ -1,6 +1,6 @@
 ---
 name: clean-code-csharp
-description: Idiomatic C# for the clean-code-developer standard, tuned for game development — records and readonly structs instead of dictionaries, a hard LINQ allocation policy for hot paths, assembly-definition boundaries, MonoBehaviour-free domain logic, pure rules with effects hoisted into the MonoBehaviour, single-exit methods and switch expressions, mandatory explicit `this.` on instance state, injected dependencies without singleton sprawl, Burst/Jobs vectorization, NUnit. Use before writing or refactoring any C#, Unity or otherwise.
+description: Idiomatic C# for the clean-code-developer standard, tuned for game development — records and readonly structs instead of dictionaries, a hard LINQ allocation policy for hot paths, assembly-definition boundaries, MonoBehaviour-free domain logic, pure rules with effects hoisted into the MonoBehaviour, single-exit methods and switch expressions, Google C# style for names, layout and comments, injected dependencies without singleton sprawl, Burst/Jobs vectorization, NUnit. Use before writing or refactoring any C#, Unity or otherwise.
 type: reference
 theme: code-craft
 best_for:
@@ -8,7 +8,7 @@ best_for:
   - "Deciding whether LINQ is acceptable in a given piece of C#"
   - "Structuring a Unity project so the logic is testable without the engine"
   - "Rewriting a method with four returns into one result and one exit"
-  - "Configuring .editorconfig so the tools require this. instead of deleting it"
+  - "Configuring .editorconfig so that the tools enforce the Google C# style"
 ---
 
 ## Purpose
@@ -86,32 +86,34 @@ Mark the boundary in code so the next reader does not have to re-derive it:
 
 ```csharp
 // HOT PATH: runs per enemy per frame. No LINQ, no lambdas, no allocations.
-public void Tick(float deltaTime) { ... }
+public void Tick(float deltaTime) {
+  ...
+}
 ```
 
 ### What to write in the red zone
 
 ```csharp
 // No — three iterator allocations, a closure, and a boxed enumerator, every frame
-var nearest = this._enemies
-    .Where(e => e.IsAlive && Vector3.Distance(e.Position, playerPos) < AggroRadius)
-    .OrderBy(e => Vector3.Distance(e.Position, playerPos))
-    .FirstOrDefault();
+Enemy nearestEnemy =
+    _enemies.Where(enemy => enemy.IsAlive && enemy.DistanceTo(playerPosition) < _aggroRadius)
+        .OrderBy(enemy => enemy.DistanceTo(playerPosition))
+        .FirstOrDefault();
 
 // Yes — zero allocations, one pass, and it reads fine
-Enemy nearest = null;
-float nearestSqr = AggroRadiusSqr;
-for (int i = 0; i < this._enemies.Count; i++)
-{
-    Enemy enemy = this._enemies[i];
-    if (!enemy.IsAlive) continue;
+Enemy nearestEnemy = null;
+float nearestSquaredDistance = _aggroRadius * _aggroRadius;
+for (int i = 0; i < _enemies.Count; i++) {
+  Enemy enemy = _enemies[i];
+  if (!enemy.IsAlive) {
+    continue;
+  }
 
-    float sqr = (enemy.Position - playerPos).sqrMagnitude;
-    if (sqr < nearestSqr)
-    {
-        nearestSqr = sqr;
-        nearest = enemy;
-    }
+  float squaredDistance = (enemy.Position - playerPosition).sqrMagnitude;
+  if (squaredDistance < nearestSquaredDistance) {
+    nearestSquaredDistance = squaredDistance;
+    nearestEnemy = enemy;
+  }
 }
 ```
 
@@ -130,7 +132,7 @@ Red-zone toolkit:
 - **Cache the delegate** when you genuinely need one:
   `static readonly Comparison<Enemy> ByDepth = (a, b) => …;` then
   `list.Sort(ByDepth)`. Passing a lambda literal to `Sort` allocates one per call.
-- **`static` lambdas** (`static e => e.Id`) so the compiler rejects an accidental
+- **`static` lambdas** (`static enemy => enemy.Id`) so the compiler rejects an accidental
   capture of `this`.
 - **Pool the buffers**: `UnityEngine.Pool.ListPool<T>`, `ArrayPool<T>.Shared`, or a
   preallocated field-level `List<T>` you `Clear()` and refill.
@@ -193,16 +195,18 @@ public Money PriceOrder(IReadOnlyList<OrderLine> lines, PricingOptions options);
 
 ```csharp
 // No
-if (other.CompareTag("Player") && this._hits > 3)
-    this._animator.SetTrigger("Die");
+if (other.CompareTag("Player") && _hits > 3) {
+  _animator.SetTrigger("Die");
+}
 
 // Yes
-private const string PlayerTag = "Player";
-private const int HitsBeforeDeath = 3;
-private static readonly int DieTrigger = Animator.StringToHash("Die");
+private const string _playerTag = "Player";
+private const int _hitsBeforeDeath = 3;
+private static readonly int _dieTrigger = Animator.StringToHash("Die");
 
-if (other.CompareTag(PlayerTag) && this._hits > HitsBeforeDeath)
-    this._animator.SetTrigger(DieTrigger);
+if (other.CompareTag(_playerTag) && _hits > _hitsBeforeDeath) {
+  _animator.SetTrigger(_dieTrigger);
+}
 ```
 
 - `const` for compile-time values, `static readonly` for everything else
@@ -242,26 +246,26 @@ It also cuts iteration time: only the changed assembly recompiles.
 
 ```csharp
 // Domain: pure, testable in EditMode in microseconds, no engine, no statics
-public static class DamageResolver
-{
-    public static DamageResult Resolve(Health health, DamageEvent damage, ArmorProfile armor)
-    { ... }
+public static class DamageResolver {
+  public static DamageResult Resolve(Health health, DamageEvent damage, ArmorProfile armor) {
+    ...
+  }
 }
 
 // Unity: the adapter. Reads engine state, calls the rule, writes engine state.
-public sealed class EnemyView : MonoBehaviour
-{
-    [SerializeField] private ArmorProfileAsset _armor;
-    private Health _health;
+public sealed class EnemyView : MonoBehaviour {
+  [SerializeField]
+  private ArmorProfileAsset _armor;
+  private Health _health;
 
-    public void ApplyDamage(DamageEvent damage)
-    {
-        DamageResult result = DamageResolver.Resolve(
-            this._health, damage, this._armor.ToProfile());
+  public void ApplyDamage(DamageEvent damage) {
+    DamageResult result = DamageResolver.Resolve(_health, damage, _armor.ToProfile());
 
-        this._health = result.Health;
-        if (result.IsDead) this._animator.SetTrigger(DieTrigger);
+    _health = result.Health;
+    if (result.IsDead) {
+      _animator.SetTrigger(_dieTrigger);
     }
+  }
 }
 ```
 
@@ -282,18 +286,18 @@ Rules of the split:
 **Plain C# classes**: constructor injection, `readonly` fields, `sealed` by default.
 
 ```csharp
-public sealed class ChargeInvoice
-{
-    private readonly IPaymentGateway _gateway;
-    private readonly IClock _clock;
+public sealed class ChargeInvoice {
+  private readonly IPaymentGateway _gateway;
+  private readonly IClock _clock;
 
-    public ChargeInvoice(IPaymentGateway gateway, IClock clock)
-    {
-        this._gateway = gateway;
-        this._clock = clock;
-    }
+  public ChargeInvoice(IPaymentGateway gateway, IClock clock) {
+    _gateway = gateway;
+    _clock = clock;
+  }
 
-    public ChargeResult Execute(ChargeRequest request) { ... }
+  public ChargeResult Execute(ChargeRequest request) {
+    ...
+  }
 }
 ```
 
@@ -301,16 +305,14 @@ public sealed class ChargeInvoice
 the composition root, and treat an uninitialised component as a bug:
 
 ```csharp
-public sealed class EnemySpawner : MonoBehaviour
-{
-    private IEnemyFactory _factory;
-    private IClock _clock;
+public sealed class EnemySpawner : MonoBehaviour {
+  private IEnemyFactory _factory;
+  private IClock _clock;
 
-    public void Construct(IEnemyFactory factory, IClock clock)
-    {
-        this._factory = factory;
-        this._clock = clock;
-    }
+  public void Construct(IEnemyFactory factory, IClock clock) {
+    _factory = factory;
+    _clock = clock;
+  }
 }
 ```
 
@@ -330,97 +332,133 @@ public sealed class EnemySpawner : MonoBehaviour
 
 ---
 
-## Explicit `this.`
+## Google style
 
-**House rule, and a deliberate departure from default C# style: every access to
-an instance field or property is written `this.`** — reads as well as writes, in
-every member including constructors and Unity lifecycle methods. Field naming
-keeps the `_` prefix, so it is `this._health`, not `this.health`.
+Names, layout and comments follow the
+[Google C# style guide](https://google.github.io/styleguide/csharpguide.html). The rules of this
+file about allocations, the engine and effects come on top of it.
 
-```csharp
-// No — is `health` a field, a local or a parameter? You scroll up to find out.
-public void ApplyDamage(DamageEvent damage)
-{
-    DamageResult result = DamageResolver.Resolve(_health, damage, _armor.ToProfile());
-    _health = result.Health;
-}
+### Names
 
-// Yes — every instance access announces itself at the start of the token
-public void ApplyDamage(DamageEvent damage)
-{
-    DamageResult result = DamageResolver.Resolve(
-        this._health, damage, this._armor.ToProfile());
+| Kind | Form | Example |
+| --- | --- | --- |
+| Class, method, enum and its members, property, public field, namespace | `PascalCase` | `DamageResolver`, `EnemyState.Idle` |
+| Local variable, parameter | `camelCase` | `nearestEnemy` |
+| Field that is `private`, `protected` or `internal` | `_camelCase`, also for `const` and `static readonly` | `_health`, `_maxHits` |
+| Interface | `I` + `PascalCase` | `IClock` |
+| Acronym | One word | `HttpClient`, `RpcId` |
 
-    this._health = result.Health;
-}
-```
+- **Write the word**: `nearestEnemy`, not `e` or `nrst`. This includes lambdas:
+  `enemies.Where(enemy => enemy.IsAlive)`.
+- **No `this.`** unless a name is ambiguous. The `_` already marks the state of the object, so an
+  assignment to a `_field` outside the commit block is the hidden write to look for.
+- One main class for each file, and the file has its name. Namespaces have two levels at most.
 
-The compiler does not need this and the default analyzer configuration removes
-it. Write it anyway, for reasons that are about reading rather than compiling:
+### Order
 
-- **An assignment starting with `this.` is visibly a mutation of the object.**
-  That is what makes *Instance methods compute; one place commits* checkable at a
-  glance: the commit block is the run of lines that begin with `this.`, and a
-  `this.` anywhere else in the method is the hidden write the rule forbids.
-- **A read starting with `this.` is visibly a hidden input.** "Does this method
-  have inputs its signature does not declare?" becomes a text search instead of a
-  judgement call — which is the same trade every other rule in this file makes.
-- **It does not depend on knowing the naming convention.** The `_` prefix covers
-  private fields and nothing else: properties, `protected` fields, and any file
-  that has drifted from the convention are all unmarked without `this.`.
-- **The two markers say different things.** `this.` says *instance*; `_` says
-  *private field rather than property*. Keep both — `this._gateway` and
-  `this.Score` read differently on purpose.
+- **In a class**: nested types, delegates and events; `static`, `const` and `readonly` fields; other
+  fields and properties; constructors; methods. In each group, `public` first and `private` last.
+- **Modifiers**: access first, then `new abstract virtual override sealed static readonly extern
+  unsafe volatile async`. `using` lines are at the top, `System` first, then by the alphabet.
 
-The rule, precisely:
+### Layout
 
-- **Fields and properties: always.** `this._health`, `this._gateway`, `this.Score`.
-- **Method calls: optional.** A call is already visibly a call, and the
-  parentheses do the work the `this.` would. Pick one style per file and hold it;
-  do not un-qualify method calls in a file that qualifies them.
-- **`static` members are never `this.`**, and the compiler enforces that. Treat it
-  as a signal in the other direction: an unqualified identifier that is not a
-  local, a parameter or a constant is either static or a bug.
-- **C# 12 primary constructors do not play.** A captured primary-constructor
-  parameter has no `this.` form at all, so a class using one has instance state
-  that this rule cannot mark. In a class with real behaviour, declare the field
-  and assign it in the constructor body; keep primary constructors for records
-  and for pure data carriers.
-- **Object initialisers, `with` expressions and extension methods are
-  unaffected** — there is no `this` in scope to write.
-
-### Making the tools agree
-
-This is the one place in this file where the default analyzer configuration is
-wrong for the house style, and the fix is to **change the rule, not to suppress
-it**. IDE0003 ("remove `this` qualification") fires only because the default
-`.editorconfig` says qualification is off. Flip the settings and IDE0009 starts
-flagging the *missing* `this.` instead:
+Two spaces, 100 columns, the opening brace on the same line, braces also around one statement, and
+one statement on each line. Attributes have their own line. Let the tool do it:
 
 ```ini
 [*.cs]
-dotnet_style_qualification_for_field    = true:warning
-dotnet_style_qualification_for_property = true:warning
-dotnet_style_qualification_for_event    = true:warning
-dotnet_style_qualification_for_method   = false:silent
+indent_style = space
+indent_size = 2
+max_line_length = 100
+csharp_new_line_before_open_brace = none
+csharp_new_line_before_else = false
+csharp_new_line_before_catch = false
+csharp_new_line_before_finally = false
+csharp_prefer_braces = true:warning
+csharp_preferred_modifier_order = public,protected,internal,private,new,abstract,virtual,override,sealed,static,readonly,extern,unsafe,volatile,async:warning
+csharp_preserve_single_line_statements = false
+dotnet_sort_system_directives_first = true
+dotnet_style_qualification_for_field = false:warning
+dotnet_style_qualification_for_property = false:warning
+dotnet_style_qualification_for_method = false:warning
+dotnet_style_qualification_for_event = false:warning
+
+dotnet_naming_symbols.hidden_fields.applicable_kinds = field
+dotnet_naming_symbols.hidden_fields.applicable_accessibilities = private, protected, internal, protected_internal
+dotnet_naming_style.underscore_camel.required_prefix = _
+dotnet_naming_style.underscore_camel.capitalization = camel_case
+dotnet_naming_rule.hidden_fields_underscore.symbols = hidden_fields
+dotnet_naming_rule.hidden_fields_underscore.style = underscore_camel
+dotnet_naming_rule.hidden_fields_underscore.severity = warning
 ```
 
-With those in place `dotnet format` **adds** `this.` rather than stripping it, and
-`dotnet build -warnaserror` makes the rule a build failure instead of a review
-comment. That is the agent file's "leave the tools armed" principle applied to a
-style chosen deliberately: configure the rule, never `#pragma warning disable
-IDE0003`.
+Put it in the `.editorconfig` at the project root. In Unity it then applies to each assembly
+definition. **An existing project keeps its style**: do not reformat it in a feature change.
 
-- **Rider / ReSharper needs its own keys** in the same `.editorconfig`, or it
-  greys out every `this.` as redundant and offers to delete it:
-  `resharper_instance_members_qualify_members = field, property, event` and
-  `resharper_instance_members_qualify_declared_in = this_class, base_class`.
-- **If the project uses StyleCop**, SA1101 (`PrefixLocalCallsWithThis`) is this
-  rule — but it also demands `this.` on method calls, so enable it only if you
-  want that half too. Pair it with SX1309 enabled and SA1309 disabled, or
-  StyleCop will reject the `_` prefix.
-- **Unity projects**: put the `.editorconfig` at the project root so it applies to
-  every assembly definition, and re-generate the solution after changing it.
+### One line, or several?
+
+"Make it one line" means "make it simple". One short LINQ call is easy to read. A long chain is
+not: name the steps, or write the loop.
+
+```csharp
+// One line is right: each of these says one thing
+bool hasOverdueInvoice = invoices.Any(invoice => invoice.DueDate < today);
+decimal total = order.Lines.Sum(line => line.UnitPrice * line.Quantity);
+
+// No — four ideas in one chain, and names that say nothing
+var top = cs.Where(c => c.A).Select(c => new { c, T = os.Where(o => o.Cid == c.Id).Sum(o => o.T) })
+    .OrderByDescending(x => x.T).Take(3).Select(x => x.c).ToList();
+
+// Yes
+Dictionary<CustomerId, decimal> spendByCustomer = SumOrdersByCustomer(orders);
+IEnumerable<Customer> activeCustomers = customers.Where(customer => customer.IsActive);
+List<Customer> biggestCustomers = activeCustomers
+    .OrderByDescending(customer => spendByCustomer.GetValueOrDefault(customer.Id))
+    .Take(_biggestCustomerCount)
+    .ToList();
+```
+
+- **Method calls, not query syntax**: `enemies.Where(...)`, not `from enemy in enemies where ...`.
+- **A lambda with more than two statements, or that you use twice, is a named method.**
+- **No `list.ForEach(...)`** for more than one statement. Write `foreach`.
+
+### Calls that explain themselves
+
+```csharp
+// No — what are 7, false and null?
+Report report = CreateReport(orders, 7, false, null);
+
+// Yes
+var options = new ReportOptions { DecimalPlaces = 7, Drafts = DraftHandling.Exclude };
+Report report = CreateReport(orders, options);
+```
+
+- **Replace a `bool` parameter with an enum**, and a group of settings with an options class. For
+  one unclear argument, a named argument is enough: `Spawn(enemy, isVisible: false)`.
+- **`var` when the type is on the same line**: `var pool = new ObjectPool<Enemy>(...)`. Write the
+  type when the reader would have to look it up, and for numbers and `bool`.
+- **Few extension methods.** Only for a type whose source you cannot change, and only for something
+  that would belong in that type.
+- **`out` for an extra return value, after the other parameters. `ref` only to change the input**,
+  never to make a struct faster.
+- **Call a delegate with `Damaged?.Invoke(amount)`**, so that it does not look like a method.
+
+### Comments
+
+- **Say why, not what.** A good name is better than a comment that explains a bad one.
+- **Each class whose purpose is not obvious has a comment**: what it is for, and how to use it.
+- **Almost each method has one too**, except simple ones. Begin with a verb in the third person:
+  "Opens the file". Say what the signature cannot: units, `null`, cost, and if the object keeps the
+  argument after the call.
+
+```csharp
+/// <summary>
+/// Moves the enemies one tick. Runs each frame, so it must not allocate.
+/// Keeps no reference to <paramref name="input"/>.
+/// </summary>
+public void Tick(in FrameInput input) { ... }
+```
 
 ---
 
@@ -431,7 +469,8 @@ IDE0003`.
   without GC.
 - `switch` expressions and pattern matching over `if` ladders and type-code
   switches; the compiler warns on a non-exhaustive enum switch.
-- Expression-bodied members for one-liners.
+- `=>` for a read-only property and for a method with a single statement. A method with more than
+  one statement has a block.
 - `with` expressions for non-destructive update — green zone only.
 - `TryX(out T)` or a `Result<T>` type for failure; never `null` as "not found"
   without nullable annotations, and never a magic `-1`.
@@ -449,31 +488,32 @@ is the same rule at assembly scale; this is it at method scale.
 
 ```csharp
 // No — the rule cannot run without a MonoBehaviour, a clock and an audio source
-public void TakeDamage(DamageEvent damage)
-{
-    float armor = this._armorAsset.Value;
-    int applied = Mathf.Max(0, damage.Amount - Mathf.RoundToInt(armor));
-    this._health -= applied;                        // effect in the leaf
-    if (this._health <= 0)                          // effect in the leaf
-        this._audio.PlayOneShot(this._deathClip);
-    this._lastHitAt = Time.time;                    // ambient clock in the leaf
+public void TakeDamage(DamageEvent damage) {
+  float armor = _armorAsset.Value;
+  int applied = Mathf.Max(0, damage.Amount - Mathf.RoundToInt(armor));
+  _health -= applied;  // effect in the leaf
+  if (_health <= 0) {  // effect in the leaf
+    _audio.PlayOneShot(_deathClip);
+  }
+  _lastHitAt = Time.time;  // ambient clock in the leaf
 }
 
 // Yes — the rule is a static function over values; the MonoBehaviour commits
-public static class DamageResolver
-{
-    public static DamageResult Resolve(Health health, DamageEvent damage, ArmorProfile armor)
-        => ...;                                          // pure, EditMode-testable
+public static class DamageResolver {
+  // Pure: a test in EditMode can call it
+  public static DamageResult Resolve(Health health, DamageEvent damage, ArmorProfile armor) => ...;
 }
 
-public void TakeDamage(DamageEvent damage)               // adapter: no rules in it
-{
-    DamageResult result = DamageResolver.Resolve(
-        this._health, damage, this._armor.ToProfile());
+// The adapter: no rules in it
+public void TakeDamage(DamageEvent damage) {
+  DamageResult result = DamageResolver.Resolve(_health, damage, _armor.ToProfile());
 
-    this._health    = result.Health;                // the commit block: every
-    this._lastHitAt = Time.time;                    // line starts with `this.`
-    if (result.IsDead) this._audio.PlayOneShot(this._deathClip);
+  // The commit block: all writes to the fields are here.
+  _health = result.Health;
+  _lastHitAt = Time.time;
+  if (result.IsDead) {
+    _audio.PlayOneShot(_deathClip);
+  }
 }
 ```
 
@@ -497,8 +537,8 @@ public void TakeDamage(DamageEvent damage)               // adapter: no rules in
   into a preallocated buffer. That is a purity exemption, not an effect exemption:
   keep the write in the system that owns the buffer, take everything else as a
   parameter, and never let engine calls or logging leak into the inner method.
-  `ref` a `readonly record struct` through, or return it by value — a small struct
-  returned by value costs nothing.
+  Return a small `readonly record struct` by value: it costs nothing. Do not use `ref` as an
+  optimisation.
 
 ### One way out
 
@@ -507,37 +547,36 @@ free win rather than a trade.
 
 ```csharp
 // No — four exits, and a state write hiding between two of them
-private bool ShouldTick()
-{
-    if (this._entityFactory == null || this._simWorld == null)
-        return false;
-    if (!this._isPaused)
-        return true;
-    if (!this._pendingStep)
-        return false;
-    this._pendingStep = false;
-
+private bool ShouldTick() {
+  if (_entityFactory == null || _simWorld == null) {
+    return false;
+  }
+  if (!_isPaused) {
     return true;
+  }
+  if (!_pendingStep) {
+    return false;
+  }
+  _pendingStep = false;
+
+  return true;
 }
 
 // Yes — one exit; the branches enumerate the cases
-private bool ShouldTick()
-{
-    bool shouldTick = true;
+private bool ShouldTick() {
+  bool shouldTick = true;
 
-    if (this._entityFactory == null || this._simWorld == null)
-    {
-        shouldTick = false;
+  if (_entityFactory == null || _simWorld == null) {
+    shouldTick = false;
+  } else if (_isPaused) {
+    if (!_pendingStep) {
+      shouldTick = false;
+    } else {
+      _pendingStep = false;
     }
-    else if (this._isPaused)
-    {
-        if (!this._pendingStep)
-            shouldTick = false;
-        else
-            this._pendingStep = false;
-    }
+  }
 
-    return shouldTick;
+  return shouldTick;
 }
 ```
 
@@ -545,12 +584,11 @@ private bool ShouldTick()
   compiler warns on a missing enum case. Reach for them before an `if` ladder:
 
   ```csharp
-  public static decimal FeeFor(AccountTier tier) => tier switch
-  {
-      AccountTier.Free       => 0m,
-      AccountTier.Pro        => ProMonthlyFee,
-      AccountTier.Enterprise => EnterpriseMonthlyFee,
-      _ => throw new ArgumentOutOfRangeException(nameof(tier), tier, null),
+  public static decimal FeeFor(AccountTier tier) => tier switch {
+    AccountTier.Free => 0m,
+    AccountTier.Pro => _proMonthlyFee,
+    AccountTier.Enterprise => _enterpriseMonthlyFee,
+    _ => throw new ArgumentOutOfRangeException(nameof(tier), tier, null),
   };
   ```
 
@@ -563,7 +601,7 @@ private bool ShouldTick()
   `bool success` set in the branches, one `return success` at the end. Do not
   scatter `return false` through it.
 - **In a search loop, set the result and `break`.** The nearest-enemy loop in the
-  LINQ section is the shape: one `Enemy nearest`, assigned in the loop, returned
+  LINQ section is the shape: one `Enemy nearestEnemy`, assigned in the loop, returned
   once. `continue` is not an exit point.
 - **`Result<T>` / a `readonly record struct` outcome** beats returning early with
   a sentinel from three places.
@@ -571,8 +609,8 @@ private bool ShouldTick()
   are for; a single exit does not mean a manual cleanup block at the bottom.
 - **If avoiding the early return pushes you past three levels of nesting, split
   the method.** The nesting is the finding, not the returns.
-- **Unity null is the exception that must stay explicit.** `this._target?.Foo()`
-  and `this._target ?? this._fallback` bypass the overloaded `==` and lie about
+- **Unity null is the exception that must stay explicit.** `_target?.Foo()`
+  and `_target ?? _fallback` bypass the overloaded `==` and lie about
   destroyed objects; write the `== null` check into a branch that sets the
   result.
 
@@ -608,13 +646,12 @@ test to make your change pass.
 
 ```csharp
 [Test]
-public void Refund_Over_Original_Amount_Is_Rejected()
-{
-    var invoice = new Invoice(new InvoiceId("inv_1"), new Money(100m, Currency.Usd));
+public void Refund_Over_Original_Amount_Is_Rejected() {
+  var invoice = new Invoice(new InvoiceId("inv_1"), new Money(100m, Currency.Usd));
 
-    RefundResult result = RefundPolicy.Issue(invoice, new Money(150m, Currency.Usd));
+  RefundResult result = RefundPolicy.Issue(invoice, new Money(150m, Currency.Usd));
 
-    Assert.That(result.Error, Is.EqualTo(RefundError.ExceedsTotal));
+  Assert.That(result.Error, Is.EqualTo(RefundError.ExceedsTotal));
 }
 ```
 
@@ -646,10 +683,8 @@ dotnet test
   Nullable reference types are what make "no null sentinels" checkable.
 - `.editorconfig` with the Roslyn analyzer rules turned on; Unity supports Roslyn
   analyzers per assembly definition — that is where you can make "no LINQ in this
-  assembly" an actual build error for a hot-path assembly. It is also where the
-  `dotnet_style_qualification_for_*` settings live — see *Explicit `this.`*;
-  without them `dotnet format` will strip every `this.` this file asks you to
-  write.
+  assembly" an actual build error for a hot-path assembly. The layout and name
+  rules are in the same file: see *Google style*.
 - Rider / ReSharper inspections catch the allocation patterns (closure allocation,
   boxed enumerator, delegate allocation) that no compiler warning covers. The
   "Heap Allocations Viewer" is the fastest way to see this file's LINQ section in
@@ -684,9 +719,6 @@ dotnet test
   surprising times — no I/O, no allocation-heavy work there.
 - **`float` equality and accumulated `deltaTime` drift** — compare with an epsilon
   constant, and prefer a fixed timestep for anything that must be deterministic.
-- **`dotnet format` strips `this.` under the default `.editorconfig`**, silently
-  reverting the *Explicit `this.`* rule across the whole repo in one command. Set
-  the qualification options before running the formatter on an existing project.
-- **A C# 12 primary constructor hides state from the `this.` rule** — the captured
-  parameter is instance state with no qualified form. Use an explicit field in any
-  class with behaviour.
+- **A C# 12 primary constructor parameter is a field without the `_`**, and it is not
+  `readonly`. In a class with behaviour, declare the field and assign it in the constructor.
+  Keep primary constructors for records.

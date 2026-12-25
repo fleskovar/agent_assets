@@ -29,6 +29,8 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 4. Use a fresh **implementer subagent** for each ticket, each in its own worktree on its own branch. Each implementer subagent:
    - confirms its worktree is based on the integration branch before starting, and resets onto it if not;
    - calls the Skill tool with `test-driven-development` to build the ticket, or with `bug-fix-workflow` if the ticket is a bug and that skill is installed;
+   - reads the official documentation for the installed version before it uses a framework in a way that is new to this repo;
+   - calls the Skill tool with `migrate-safely` if the ticket changes stored data or removes something that others use, and with `add-observability` if it adds an endpoint, job, queue or external call that runs in production;
    - merges the integration branch tip into its own branch before reporting done
 
 5. Once an **implementer subagent** completes, merge its work to the integration branch with a **merger subagent**.

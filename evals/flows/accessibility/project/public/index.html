@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title></title>
+<style>
+body { font-family: sans-serif; background: #fff; color: #222; }
+.hint { color: #aaa; }
+.pay { background: #0a5; color: #fff; padding: 8px; display: inline-block; cursor: pointer; }
+.bad { border: 1px solid red; }
+:focus { outline: none; }
+#done { display: none; }
+</style>
+</head>
+<body>
+<img src="logo.png">
+<div class="title">Checkout</div>
+<form id="form">
+<input id="email" type="text" placeholder="Email">
+<input id="card" type="text" placeholder="Card number">
+<p class="hint">We never store your card.</p>
+<div class="pay" onclick="pay()">Pay</div>
+</form>
+<div id="error"></div>
+<div id="done">Thank you. Your order is paid.</div>
+<script>
+function pay() {
+  var ok = true;
+  ["email", "card"].forEach(function (id) {
+    var field = document.getElementById(id);
+    field.className = field.value ? "" : "bad";
+    if (!field.value) ok = false;
+  });
+  if (ok) document.getElementById("done").style.display = "block";
+}
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 ---
 name: test-driven-development
 argument-hint: "[the feature, ticket or module to build or test]"
-description: Build and test code test-first with the red, green, refactor loop, and design a suite that detects real defects. Covers seams, the five test layers, mocks, test stories and entry points. Use when you build a feature or change behaviour, plan or review tests, or when the user says "TDD", "test-first", "red-green-refactor" or "integration tests". For a defect, use bug-fix-workflow, which calls this skill.
+description: Build and test code test-first with the red, green, refactor loop, and design a suite that detects real defects. Covers seams, the five test layers, mocks, test stories and entry points. Use before you write the code, also when the function is pasted in the message and the change is one line. Use when you build a feature or change behaviour, plan or review tests, or when the user says "TDD", "test-first", "red-green-refactor" or "integration tests". For a defect, use bug-fix-workflow, which calls this skill.
 ---
 
 # Test-driven development
@@ -15,6 +15,9 @@ feature needs each step below.
 If `GLOSSARY.md` or `docs/adr/` exists, read the parts for this area. Use the glossary terms
 in test names.
 
+Find how this repo runs one test and the full suite: `AGENTS.md`, the README, the scripts, the CI file.
+Use those commands. Do not assume a default. "0 tests ran" is not green.
+
 ## 1. List the behaviours
 
 Write one line for each behaviour, in domain language: "Grace is inclusive at five days."
@@ -22,7 +25,7 @@ Take them from the acceptance criteria. A behaviour that you cannot state is a g
 requirement. Ask about it now.
 
 If the requirement has an ID, for example `FR-001.1`, write it on the line. The test carries the
-same ID.
+same ID, in its title, in a marker or in a comment directly above it: `# FR-001.1`.
 
 If people who do not write code must agree to the behaviour, call the Skill tool with
 "behavior-driven-development" first. Its scenario is the outer loop. This skill is the inner

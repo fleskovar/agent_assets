@@ -1,7 +1,7 @@
 ---
 name: bug-fix-workflow
 argument-hint: "[bug id, or the reported symptom]"
-description: Take a defect from report to proven fix. Always logs the bug on the project board, reproduces it, runs a root cause analysis, and writes a failing test before the fix. Use when something is broken, throws, fails, is slow or is flaky, when a bug is reported or found, or when the user says "debug", "diagnose", "fix this bug" or "regression".
+description: Take a defect from report to proven fix. Always logs the bug on the project board, reproduces it, runs a root cause analysis, and writes a failing test before the fix. Use before you answer or edit, also when the code is pasted in the message and the cause looks obvious. Use when something is broken, throws, fails, is slow or is flaky, when a bug is reported or found, or when the user says "debug", "diagnose", "fix this bug" or "regression".
 ---
 
 # Bug-fix workflow

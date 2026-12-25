@@ -47,13 +47,16 @@ predict**. Choose per zone.
 ## Strategy
 
 ```csharp
-public interface IDamageRule
-{
-    DamageResult Apply(in DamageEvent damage, in ArmorProfile armor);
+public interface IDamageRule {
+  DamageResult Apply(in DamageEvent damage, in ArmorProfile armor);
 }
 
-public sealed class PhysicalDamageRule : IDamageRule { ... }
-public sealed class ElementalDamageRule : IDamageRule { ... }
+public sealed class PhysicalDamageRule : IDamageRule {
+  ...
+}
+public sealed class ElementalDamageRule : IDamageRule {
+  ...
+}
 ```
 
 - **Green zone**: `Func<DamageEvent, DamageResult>` is fine and shorter.
@@ -67,12 +70,11 @@ public sealed class ElementalDamageRule : IDamageRule { ... }
 **Enum + switch expression** is the allocation-free Strategy for a closed set:
 
 ```csharp
-public static Money Price(PricingRule rule, IReadOnlyList<OrderLine> lines) => rule switch
-{
-    FlatRate flat     => flat.Amount,
-    PerUnit perUnit   => perUnit.UnitPrice * TotalUnits(lines),
-    Tiered tiered     => PriceTiered(lines, tiered.Tiers),
-    _ => throw new ArgumentOutOfRangeException(nameof(rule)),
+public static Money Price(PricingRule rule, IReadOnlyList<OrderLine> lines) => rule switch {
+  FlatRate flat => flat.Amount,
+  PerUnit perUnit => perUnit.UnitPrice * TotalUnits(lines),
+  Tiered tiered => PriceTiered(lines, tiered.Tiers),
+  _ => throw new ArgumentOutOfRangeException(nameof(rule)),
 };
 ```
 
@@ -86,9 +88,8 @@ exhaustiveness benefit of a Visitor, in one readable method.
 A method, not a class, unless the factory is itself injected:
 
 ```csharp
-public interface IEnemyFactory
-{
-    Enemy Create(EnemyArchetype archetype, Vector3 position);
+public interface IEnemyFactory {
+  Enemy Create(EnemyArchetype archetype, Vector3 position);
 }
 ```
 
@@ -96,15 +97,14 @@ In Unity, the factory is where prefab instantiation and pooling live, so nothing
 else in the codebase calls `Object.Instantiate`:
 
 ```csharp
-public sealed class PooledEnemyFactory : IEnemyFactory
-{
-    private readonly IObjectPool<Enemy> _pool;
-    public Enemy Create(EnemyArchetype archetype, Vector3 position)
-    {
-        Enemy enemy = this._pool.Get();
-        enemy.Initialize(archetype, position);
-        return enemy;
-    }
+public sealed class PooledEnemyFactory : IEnemyFactory {
+  private readonly IObjectPool<Enemy> _pool;
+
+  public Enemy Create(EnemyArchetype archetype, Vector3 position) {
+    Enemy enemy = _pool.Get();
+    enemy.Initialize(archetype, position);
+    return enemy;
+  }
 }
 ```
 
@@ -122,16 +122,14 @@ assembly.
 
 ```csharp
 // Game.Domain — no UnityEngine reference
-public interface IInputSource
-{
-    MoveIntent ReadIntent();
+public interface IInputSource {
+  MoveIntent ReadIntent();
 }
 
 // Game.Unity — the only place the Input System exists
-public sealed class UnityInputAdapter : IInputSource
-{
-    public MoveIntent ReadIntent() =>
-        new(this._actions.Move.ReadValue<Vector2>(), this._actions.Jump.WasPressed());
+public sealed class UnityInputAdapter : IInputSource {
+  public MoveIntent ReadIntent() =>
+      new(_actions.Move.ReadValue<Vector2>(), _actions.Jump.WasPressed());
 }
 ```
 
@@ -147,10 +145,9 @@ layout section of `clean-code-csharp`.
 ## Observer / events
 
 ```csharp
-public sealed class Health
-{
-    public event Action<int> Damaged;                 // green: idiomatic C#
-    private void Raise(int amount) => Damaged?.Invoke(amount);
+public sealed class Health {
+  public event Action<int> Damaged;  // green: idiomatic C#
+  private void Raise(int amount) => Damaged?.Invoke(amount);
 }
 ```
 
@@ -180,11 +177,11 @@ into a per-level one.
 
 ```csharp
 private readonly IObjectPool<Projectile> _pool = new ObjectPool<Projectile>(
-    createFunc: () => Instantiate(this._prefab),
-    actionOnGet: p => p.gameObject.SetActive(true),
-    actionOnRelease: p => p.gameObject.SetActive(false),
-    defaultCapacity: InitialProjectiles,
-    maxSize: MaxProjectiles);
+    createFunc: () => Instantiate(_prefab),
+    actionOnGet: projectile => projectile.gameObject.SetActive(true),
+    actionOnRelease: projectile => projectile.gameObject.SetActive(false),
+    defaultCapacity: _initialProjectileCount,
+    maxSize: _maxProjectileCount);
 ```
 
 - Unity ships `UnityEngine.Pool.ObjectPool<T>`, `ListPool<T>`, `DictionaryPool<T>`;
@@ -201,13 +198,17 @@ private readonly IObjectPool<Projectile> _pool = new ObjectPool<Projectile>(
 ## State machine
 
 ```csharp
-public enum EnemyState { Idle, Chasing, Attacking, Fleeing }
+public enum EnemyState {
+  Idle,
+  Chasing,
+  Attacking,
+  Fleeing,
+}
 
-public EnemyState Tick(EnemyState state, in Perception perception, float deltaTime) => state switch
-{
-    EnemyState.Idle      when perception.SeesPlayer => EnemyState.Chasing,
-    EnemyState.Chasing   when perception.InRange    => EnemyState.Attacking,
-    ...
+public EnemyState Tick(EnemyState state, in Perception perception, float deltaTime) => state switch {
+  EnemyState.Idle when perception.SeesPlayer => EnemyState.Chasing,
+  EnemyState.Chasing when perception.InRange => EnemyState.Attacking,
+  ...
 };
 ```
 
@@ -261,12 +262,13 @@ Shared immutable data referenced by many instances — in Unity, this is what
 
 ```csharp
 [CreateAssetMenu(menuName = "Game/Enemy Archetype")]
-public sealed class EnemyArchetypeAsset : ScriptableObject
-{
-    [SerializeField] private int _maxHealth;
-    [SerializeField] private float _moveSpeed;
+public sealed class EnemyArchetypeAsset : ScriptableObject {
+  [SerializeField]
+  private int _maxHealth;
+  [SerializeField]
+  private float _moveSpeed;
 
-    public EnemyArchetype ToArchetype() => new(this._maxHealth, this._moveSpeed);
+  public EnemyArchetype ToArchetype() => new(_maxHealth, _moveSpeed);
 }
 ```
 
@@ -303,9 +305,8 @@ The four performance patterns worth knowing by name:
 
 ```csharp
 // Tolerable — one static reference in the whole codebase, resolved at bootstrap
-public static class Services
-{
-    public static IAudioService Audio { get; internal set; }
+public static class Services {
+  public static IAudioService Audio { get; internal set; }
 }
 ```
 
@@ -326,19 +327,19 @@ what it looks like when followed.
 ## Composition root in Unity
 
 ```csharp
-public sealed class GameInstaller : MonoBehaviour
-{
-    [SerializeField] private GameConfigAsset _config;
-    [SerializeField] private EnemySpawner _spawner;
+public sealed class GameInstaller : MonoBehaviour {
+  [SerializeField]
+  private GameConfigAsset _config;
+  [SerializeField]
+  private EnemySpawner _spawner;
 
-    private void Awake()
-    {
-        IClock clock = new UnityClock();
-        var pool = new ObjectPool<Enemy>(...);
-        IEnemyFactory factory = new PooledEnemyFactory(pool, this._config.ToSettings());
+  private void Awake() {
+    IClock clock = new UnityClock();
+    var pool = new ObjectPool<Enemy>(...);
+    IEnemyFactory factory = new PooledEnemyFactory(pool, _config.ToSettings());
 
-        this._spawner.Construct(factory, clock);
-    }
+    _spawner.Construct(factory, clock);
+  }
 }
 ```
 

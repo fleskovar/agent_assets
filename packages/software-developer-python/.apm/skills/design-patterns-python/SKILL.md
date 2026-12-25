@@ -45,15 +45,17 @@ saying so in the symbol is what buys the reader recognition.
 
 ```python
 # The collapsed form: a Callable alias names the strategy
-RetryDelay = Callable[[int], timedelta]
+RetryDelay = Callable[[int], datetime.timedelta]
 
-def exponential_backoff(attempt: int) -> timedelta:
+def exponential_backoff(attempt: int) -> datetime.timedelta:
     return BASE_DELAY * (BACKOFF_FACTOR ** attempt)
 
-def fixed_delay(attempt: int) -> timedelta:
+def fixed_delay(attempt: int) -> datetime.timedelta:
     return BASE_DELAY
 
-def call_with_retry(action: Callable[[], T], delay: RetryDelay, attempts: int) -> T:
+def call_with_retry(
+    action: Callable[[], T], delay: RetryDelay, attempts: int
+) -> T:
     ...
 ```
 
@@ -133,21 +135,23 @@ inheritance link between them:
 ```python
 # ports/payment_gateway.py — declared where it is consumed
 class PaymentGateway(Protocol):
-    def charge(self, amount: Money, at: datetime) -> ChargeResult: ...
+    def charge(self, amount: Money, at: datetime.datetime) -> Receipt:
+        """Raises PaymentDeclinedError if the bank refuses the payment."""
 
 # adapters/stripe_gateway.py — knows the vendor; the vendor's types stop here
 class StripePaymentAdapter:
     def __init__(self, client: stripe.Client) -> None:
         self._client = client
 
-    def charge(self, amount: Money, at: datetime) -> ChargeResult:
+    def charge(self, amount: Money, at: datetime.datetime) -> Receipt:
         response = self._client.PaymentIntent.create(**_to_stripe(amount))
-        return _to_charge_result(response)
+        return _to_receipt(response)
 ```
 
 - The adapter is the **only** module that imports the vendor library and the only
   one that knows the wire format.
-- `_to_stripe` / `_to_charge_result` are pure functions and get their own tests.
+- `_to_stripe` / `_to_receipt` are pure functions and get their own tests. The adapter also
+  turns the errors of the vendor into `PaymentDeclinedError`.
 - The port lives with the code that uses it, not with the adapter — that is what
   makes the dependency arrow point inward.
 
@@ -160,8 +164,8 @@ In Python a facade is usually a module, not a class: `billing/__init__.py` or
 
 ```python
 # billing/api.py
-def charge_invoice(invoice_id: InvoiceId, deps: BillingDeps) -> ChargeResult: ...
-def issue_refund(refund: RefundRequest, deps: BillingDeps) -> RefundResult: ...
+def charge_invoice(invoice_id: InvoiceId, deps: BillingDeps) -> Receipt: ...
+def issue_refund(refund: RefundRequest, deps: BillingDeps) -> Refund: ...
 ```
 
 A class facade is right when the subsystem holds state (a session, a connection
@@ -178,8 +182,8 @@ Two distinct things share the name.
 
 ```python
 def with_retry(attempts: int, delay: RetryDelay) -> Callable[[F], F]:
-    def decorate(fn: F) -> F:
-        @functools.wraps(fn)
+    def decorate(action: F) -> F:
+        @functools.wraps(action)
         def wrapper(*args, **kwargs):
             ...
         return wrapper
@@ -194,8 +198,13 @@ interface. Real and useful for ports:
 
 ```python
 class CachingInvoiceRepository:                 # same Protocol, wraps another
-    def __init__(self, inner: InvoiceRepository, cache: MutableMapping[InvoiceId, Invoice]) -> None:
-        self._inner, self._cache = inner, cache
+    def __init__(
+        self,
+        inner: InvoiceRepository,
+        cache: MutableMapping[InvoiceId, Invoice],
+    ) -> None:
+        self._inner = inner
+        self._cache = cache
 
     def get(self, invoice_id: InvoiceId) -> Invoice | None:
         ...
@@ -210,13 +219,15 @@ implementation free of all four.
 
 ```python
 # No — inheritance for a single varying step
-class Importer(ABC):
-    def run(self, path: Path) -> Report: ...
-    @abstractmethod
+class Importer(abc.ABC):
+    def run(self, path: pathlib.Path) -> Report: ...
+    @abc.abstractmethod
     def _transform(self, rows: Sequence[Row]) -> Sequence[Row]: ...
 
 # Yes — the skeleton is a function, the step is an argument
-def run_import(path: Path, transform: Callable[[Sequence[Row]], Sequence[Row]]) -> Report:
+RowTransform = Callable[[Sequence[Row]], Sequence[Row]]
+
+def run_import(path: pathlib.Path, transform: RowTransform) -> Report:
     rows = read_rows(path)
     return write_rows(transform(rows))
 ```
@@ -233,14 +244,17 @@ kills off most of the inheritance you would otherwise write.
 ```python
 Command = Callable[[], None]
 
-commands: list[Command] = [partial(send_email, user.email, template), partial(mark_sent, user.id)]
+commands: list[Command] = [
+    functools.partial(send_email, user.email, template),
+    functools.partial(mark_sent, user.id),
+]
 ```
 
 Promote to a dataclass when the command needs to be inspected, serialised, queued
 or undone — then it is data with a handler, which is also what makes it testable:
 
 ```python
-@dataclass(frozen=True, slots=True)
+@dataclasses.dataclass(frozen=True, slots=True)
 class SendEmail:
     to: EmailAddress
     template: TemplateId
@@ -254,14 +268,18 @@ A list of callbacks, and nothing more, until it needs unsubscribing:
 
 ```python
 Listener = Callable[[DomainEvent], None]
+Unsubscribe = Callable[[], None]
 
 class EventBus:
     def __init__(self) -> None:
-        self._listeners: dict[type[DomainEvent], list[Listener]] = defaultdict(list)
+        self._listeners: dict[type[DomainEvent], list[Listener]] = {}
 
-    def subscribe(self, event: type[DomainEvent], listener: Listener) -> Callable[[], None]:
-        self._listeners[event].append(listener)
-        return lambda: self._listeners[event].remove(listener)   # unsubscribe handle
+    def subscribe(
+        self, event: type[DomainEvent], listener: Listener
+    ) -> Unsubscribe:
+        listeners = self._listeners.setdefault(event, [])
+        listeners.append(listener)
+        return functools.partial(listeners.remove, listener)
 ```
 
 Returning the unsubscribe function is the detail people skip and then leak. In
@@ -273,7 +291,7 @@ and async listeners in one bus.
 ## Visitor → `singledispatch`
 
 ```python
-@singledispatch
+@functools.singledispatch
 def render(node: Node) -> str:
     raise TypeError(f"no renderer for {type(node)!r}")
 
@@ -296,7 +314,7 @@ hierarchies open to extension from other modules.
 class InvoiceRepository(Protocol):
     def get(self, invoice_id: InvoiceId) -> Invoice | None: ...
     def save(self, invoice: Invoice) -> None: ...
-    def find_overdue(self, as_of: date) -> list[Invoice]: ...
+    def find_overdue(self, as_of: datetime.date) -> list[Invoice]: ...
 ```
 
 - Domain-shaped, not table-shaped: `find_overdue(as_of)`, not
@@ -314,13 +332,15 @@ No container. Three tools, in order of preference:
 
 ```python
 # 1. partial — for functions
-charge = partial(charge_invoice, gateway=StripePaymentAdapter(client), clock=SystemClock())
+charge = functools.partial(
+    charge_invoice, gateway=StripePaymentAdapter(client), clock=SystemClock()
+)
 
 # 2. constructor injection — for objects with several collaborators
 service = ChargeInvoiceService(repository=repo, gateway=gateway, clock=clock)
 
 # 3. a frozen deps dataclass — when the same set travels together
-@dataclass(frozen=True, slots=True)
+@dataclasses.dataclass(frozen=True, slots=True)
 class BillingDeps:
     repository: InvoiceRepository
     gateway: PaymentGateway

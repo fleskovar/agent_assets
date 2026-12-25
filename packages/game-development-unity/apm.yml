@@ -1,0 +1,11 @@
+name: game-development-unity
+version: 3.1.0
+description: >-
+  Unity 6 guides that connect game rules in plain C# to a scene: ticks, input and views, config files,
+  presentation, tests and CI, and when to use which external library.
+  Also installs game-development and software-developer-csharp.
+author: FL
+includes: auto
+dependencies:
+  apm:
+    - ../game-development

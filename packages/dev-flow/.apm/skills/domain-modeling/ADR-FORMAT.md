@@ -2,6 +2,8 @@
 
 ADRs live in `docs/adr/` and use sequential numbering: `0001-slug.md`, `0002-slug.md`, etc.
 
+If the repo already has decision records in a different place or format, for example `docs/decisions/` or an `.adr-dir` file, use that place, format and numbering. Never start a second scheme.
+
 Create the `docs/adr/` directory lazily: only when the first ADR is needed.
 
 ## Template

@@ -1,0 +1,21 @@
+<!-- Runs the tests of the game rules without Unity: dotnet test RulesTests
+     Put this folder beside Assets, not inside it. Change the two paths if your folders have other names. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <LangVersion>9</LangVersion>
+    <IsPackable>false</IsPackable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Assets/Rules/**/*.cs" />
+    <Compile Include="../Assets/RulesTests/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- NUnit 3, because Unity uses NUnit 3 -->
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+  </ItemGroup>
+</Project>

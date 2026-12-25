@@ -20,6 +20,12 @@ Use each skill only if it is installed. Do not skip a step because its skill is 
 4. **Verify.** `verify-change`. It drives the application with the `verify-<app>` skill of the
    project, and updates the feature map in the same change.
 5. **Deliver.** Commit what is not committed yet, and put the verdict and the evidence in the pull request.
+6. **Release.** `plan-release`, only when the user wants to release. Never deploy or publish without approval.
+
+Some work needs one more skill, before or during step 2: `migrate-safely` for stored data or something
+that others already use, `add-observability` for a new endpoint, job or external call in production,
+and `accessibility-audit` in step 4 for a changed web interface. If `CONSTRAINTS.md` exists, obey it.
+Never weaken it, or a test, to get to green.
 
 For a defect, also use `verify-<app>` before step 2, to reproduce the defect as the user saw it.
 

@@ -78,8 +78,10 @@ project already does.
     ],
     ids=["future", "due_today", "last_grace_day"],
 )
-def test_invoice_not_past_grace_is_skipped(days_overdue: int, expected_reason: SkipReason) -> None:
-    invoice = an_invoice(due_date=AS_OF - timedelta(days=days_overdue))
+def test_invoice_not_past_grace_is_skipped(
+    days_overdue: int, expected_reason: SkipReason
+) -> None:
+    invoice = an_invoice(due_date=AS_OF - datetime.timedelta(days=days_overdue))
 
     assessment = assess_late_fees((invoice,), POLICY, AS_OF)
 
@@ -103,7 +105,7 @@ def test_negative_rate_is_rejected() -> None:
 
 ```python
 class InMemoryInvoiceRepository:
-    """Fake for the InvoiceRepository Protocol. It type-checks; a MagicMock does not."""
+    """Fakes the InvoiceRepository port. Unlike a MagicMock, it type-checks."""
 
     def __init__(self, invoices: Sequence[Invoice]) -> None:
         self._by_id = {i.invoice_id: i for i in invoices}
@@ -122,9 +124,11 @@ proves nothing and silently answers every method you misspell.
 
 ```python
 def an_invoice(**overrides: Any) -> Invoice:
-    """Defaults that are valid and boring; each test overrides only what it is about."""
-    return replace(
-        Invoice("INV-0001", InvoiceStatus.OPEN, 100_00, date(2026, 3, 1)),
+    """Makes a valid, boring invoice. A test overrides only what it is about."""
+    return dataclasses.replace(
+        Invoice(
+            "INV-0001", InvoiceStatus.OPEN, 100_00, datetime.date(2026, 3, 1)
+        ),
         **overrides,
     )
 ```
@@ -157,7 +161,9 @@ Three Python-specific notes:
 
 ```python
 # conftest.py — profiles, so the fast loop stays fast
-settings.register_profile("dev", max_examples=50, deadline=timedelta(milliseconds=500))
+settings.register_profile(
+    "dev", max_examples=50, deadline=datetime.timedelta(milliseconds=500)
+)
 settings.register_profile("thorough", max_examples=2_000, deadline=None)
 settings.load_profile(os.environ.get("HYPOTHESIS_PROFILE", "dev"))
 ```

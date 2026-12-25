@@ -30,8 +30,10 @@ export interface LateFeeSummary {
 const ATTENTION_DAYS = 21;
 const MINOR_UNITS_PER_UNIT = 100;
 
-const money = (minorUnits: number, currency: string): string =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency }).format(minorUnits / MINOR_UNITS_PER_UNIT);
+function formatMoney(minorUnits: number, currency: string): string {
+  const formatter = new Intl.NumberFormat("en-US", { style: "currency", currency });
+  return formatter.format(minorUnits / MINOR_UNITS_PER_UNIT);
+}
 
 /** Pure projection: the same inputs always give the same summary. */
 export function buildLateFeeSummary(
@@ -44,7 +46,7 @@ export function buildLateFeeSummary(
   const rows = assessed.map((fee) => ({
     invoiceId: fee.invoice_id,
     daysOverdue: fee.days_overdue,
-    feeDisplay: money(fee.fee_minor_units, policy.currency),
+    feeDisplay: formatMoney(fee.fee_minor_units, policy.currency),
     rule: fee.rule,
     severity: fee.days_overdue >= ATTENTION_DAYS ? ("attention" as const) : ("normal" as const),
   }));
@@ -54,7 +56,7 @@ export function buildLateFeeSummary(
   return {
     rows,
     skipped,
-    totalDisplay: money(total, policy.currency),
+    totalDisplay: formatMoney(total, policy.currency),
     headline: `${rows.length} of ${invoices.length} invoices accrued late fees`,
   };
 }
@@ -64,24 +66,21 @@ export function buildLateFeeSummary(
  * pure function above, so the case folder can test the projection without a DOM
  * and the component test only has to prove the wiring.
  */
-export function createLateFeeStore(initial: {
-  invoices: readonly Invoice[];
-  policy: LateFeePolicy;
-  asOf: string;
-}) {
-  let invoices = $state(initial.invoices);
-  let asOf = $state(initial.asOf);
-  const summary = $derived(buildLateFeeSummary(invoices, initial.policy, asOf));
+export class LateFeeStore {
+  readonly summary = $derived.by(() => buildLateFeeSummary(this.invoices, this.policy, this.asOf));
+  private invoices: readonly Invoice[];
+  private asOf: string;
 
-  return {
-    get summary() {
-      return summary;
-    },
-    setAsOf(next: string) {
-      asOf = next;
-    },
-    setInvoices(next: readonly Invoice[]) {
-      invoices = next;
-    },
-  };
+  constructor(invoices: readonly Invoice[], private readonly policy: LateFeePolicy, asOf: string) {
+    this.invoices = $state(invoices);
+    this.asOf = $state(asOf);
+  }
+
+  setAsOf(asOf: string): void {
+    this.asOf = asOf;
+  }
+
+  setInvoices(invoices: readonly Invoice[]): void {
+    this.invoices = invoices;
+  }
 }

@@ -42,13 +42,11 @@ Each language also has a **testing guide** — `skills/testing-python/SKILL.md`,
 frameworks, the case-folder runner, and how to run and debug a single test in
 that language. Load it when you are writing tests rather than production code.
 
-A guide overrides this file wherever it is more specific. The C# guide carries two
-house rules that override common practice outright — a hard performance rule about
-LINQ in game code that this file's "prefer expressions over loops" default does
-**not** survive contact with, and a mandatory explicit `this.` on every instance
-field and property, which the default analyzer configuration actively deletes.
-Both are settled decisions: apply them, and configure the tools to enforce them
-rather than suppressing what the tools say. The Odin guide suspends that same
+A guide overrides this file wherever it is more specific. The Python, TypeScript,
+C# and Svelte guides follow the Google style guides for names, layout and comments,
+and Python and TypeScript also for exceptions. The C# guide also carries a hard performance rule about LINQ in game code
+that this file's "prefer expressions over loops" default does **not** survive
+contact with. It is a settled decision: apply it. The Odin guide suspends that same
 expressions-over-loops default outright — a language with no garbage collector and
 a manual allocator answers "return or mutate" differently.
 Odin also has no interfaces, so read its patterns guide before designing any

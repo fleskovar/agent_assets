@@ -1,0 +1,5 @@
+{
+    "name": "Game.Unity",
+    "rootNamespace": "Game.Unity",
+    "references": ["Game.Rules"]
+}

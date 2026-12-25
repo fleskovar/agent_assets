@@ -48,6 +48,8 @@ refactor. Its name or README must say so.
 
 Mock only at a system boundary that you do not control: an external API, time, randomness.
 Do not mock your own modules. For a database or a file system, prefer a real test instance.
+To test a crash or a rollback, cause a real one: stop the process, or let the real transaction fail.
+A mock that throws does not show what the database keeps.
 
 - **Mock a port that you own**, not a vendor type. Prefer a small fake that implements it.
 - **Pass the dependency in.** A function that creates its own client cannot be tested.

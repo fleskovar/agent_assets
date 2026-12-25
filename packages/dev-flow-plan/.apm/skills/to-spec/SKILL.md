@@ -16,6 +16,8 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 Check with the user that these seams match their expectations.
 
+If this changes a feature that already has a spec, write a **change spec** and do not edit the original. It has the same template with only what changes, and it starts with: the link to the original, what occurs today, and what must stay the same. Keep the IDs of the original. Take the next free ID for a new requirement. If the meaning of a requirement changes, give it a new ID, and list the old one in the change spec with `(retired in <version>)` after its text. When the change is released, move the result into the original and mark the change spec as done. The original always describes what exists.
+
 3. Write the spec using the template below, then publish it to the project issue tracker. Apply the `ready-for-agent` triage label - no need for additional triage.
 
 <spec-template>
@@ -73,7 +75,7 @@ A list of testing decisions that were made. Include:
 
 ## Out of Scope
 
-A description of the things that are out of scope for this spec.
+A description of the things that are out of scope for this spec. Also put here each good idea that came up and must wait, with the reason. If an idea comes up during the build, add it here and do not build it.
 
 ## Further Notes
 

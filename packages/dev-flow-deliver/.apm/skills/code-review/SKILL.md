@@ -1,16 +1,17 @@
 ---
 name: code-review
-description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating issue/spec asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
+description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along three axes: Defects (what breaks: bugs, lost data, open access, slow queries, weakened tests), Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating issue/spec asked for?). Runs the reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
 ---
 
-Two-axis review of the changes since a fixed point the user supplies:
+Three-axis review of the changes since a fixed point the user supplies:
 
+- **Defects**: what goes wrong when this code runs?
 - **Standards**: does the code conform to this repo's documented coding standards?
 - **Spec**: does the code faithfully implement the originating issue / spec?
 
-Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
+The axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
 
-The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
+The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`. If the user only pasted a diff, review that diff: there is no fixed point to ask for, and the spec is what the user says it is.
 
 ## Process
 
@@ -20,7 +21,9 @@ Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main
 
 The diff is `git diff --merge-base <fixed-point>` plus the untracked files (`git ls-files --others --exclude-standard`). List the commits with `git log <fixed-point>..HEAD --oneline`.
 
-Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. A bad ref or empty diff should fail here, not inside two parallel sub-agents.
+Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. A bad ref or empty diff should fail here, not inside the parallel sub-agents.
+
+Name the commit in the report, and say if the working tree has uncommitted changes. Another session can have left edits that are not part of this change.
 
 ### 2. Identify the spec source
 
@@ -55,9 +58,25 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 - **Middle Man**: a class or function that mostly just delegates onward. → cut it, call the real target direct.
 - **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
 
-### 4. Spawn both sub-agents in parallel
+### 4. Spawn the sub-agents in parallel
 
-Issue both sub-agent calls together, in the foreground, and aggregate the reports they return.
+Issue all sub-agent calls together, in the foreground, and aggregate the reports they return. If your harness has no sub-agents, do the axes one after the other.
+
+Do not tell a sub-agent what you think of the change, or that it works. Give it the material and these **rules for findings**, in full:
+
+- Look for what is wrong. Do not praise and do not summarise the diff.
+- Before you report a finding, look at the callers, guards and tests that reach the code. If they exclude it, drop it.
+- Give each finding a `file:line`, the input or state that causes it, and what then happens.
+- Mark each one **blocks** (must be corrected before the merge) or **optional**. A preference is never "blocks".
+- Put a defect that was there before this change in its own list. It does not block.
+- Zero findings is a valid result. Do not invent one.
+
+**Defects sub-agent prompt** should include:
+
+- Both diff commands and the commit list, but not the spec. Tell it to read the full functions and their callers, not only the diff lines.
+- [DEFECTS.md](DEFECTS.md) pasted in full (the sub-agent has no other access to it).
+- If `CONSTRAINTS.md` exists: its path, and the command that runs `floor_guard.py` in this repo.
+- The brief: "Find what breaks. Where a short command or test can prove a finding, run it in a scratch copy and give the output. Mark the others unproven."
 
 **Standards sub-agent prompt** should include:
 
@@ -75,15 +94,18 @@ If the spec is missing, skip the Spec sub-agent and note this in the final repor
 
 ### 5. Aggregate
 
-Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
+Present the reports under `## Defects`, `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the axes are deliberately separate (see _Why three axes_).
 
-End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
+A sub-agent can be wrong, because it does not have your context. Read the code for each finding that blocks. If it is wrong, keep it in the report with your evidence. Do not delete it silently.
 
-## Why two axes
+End with a one-line summary: findings per axis, how many block the merge, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
 
-A change can pass one axis and fail the other:
+## Why three axes
 
+A change can pass one axis and fail another:
+
+- Code that follows every standard and does what the issue asked, but loses a record when two users save → **Standards pass, Spec pass, Defects fail.** Nobody wrote that rule down.
 - Code that follows every standard but implements the wrong thing → **Standards pass, Spec fail.**
 - Code that does exactly what the issue asked but breaks the project's conventions → **Spec pass, Standards fail.**
 
-Reporting them separately stops one axis from masking the other.
+Reporting them separately stops one axis from masking another.

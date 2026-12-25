@@ -1,5 +1,26 @@
 # Agent assets
 
+# Quick Start
+
+```bash
+# Online repo
+apm marketplace add fleskovar/agent_assets --name agent-assets
+
+# Local copy
+apm marketplace add path/to/apm.yml --name local
+```
+
+Then install packages by name, in the project that will use them:
+
+```bash
+apm install software-developer@agent-assets software-developer-python@agent-assets --target claude
+
+# If using local
+apm install skill@local
+```
+
+# 
+
 A marketplace of skills, agents and instructions for coding agents, for
 [APM](https://github.com/microsoft/apm) (`apm`).
 
@@ -10,6 +31,8 @@ Three `dev-flow` packages also work without their base: `dev-flow-testing`,
 `software-developer`, so that there is one method for tests and one for bugs.
 `technical-writing` and `apm-authoring` are independent.
 
+The `README.md` in the folder of each package lists its skills, agents and requirements.
+
 | Package | Content |
 | --- | --- |
 | `software-developer` | **Base.** The clean-code agent and ponytail. Also installs `dev-flow-testing`, `dev-flow-bug-fixing` and `technical-writing` |
@@ -18,11 +41,13 @@ Three `dev-flow` packages also work without their base: `dev-flow-testing`,
 | `software-developer-python` | The same three guides for Python |
 | `software-developer-typescript` | The same three guides for TypeScript and JavaScript |
 | `software-developer-svelte5` | The same three guides for Svelte 5. Also installs `software-developer-typescript` |
+| `game-development` | Games with replays, undo, saves or multiplayer, for any engine: rules as a simulation, gameplay systems, behaviour, and the way from prototype to production. Also installs `software-developer-csharp` |
+| `game-development-unity` | Unity 6: scene shell, config files, presentation, tests and CI, and when to use which library. Also installs `game-development` |
 | `product-management` | **Base.** workshop-facilitation. Also installs `technical-writing` |
 | `product-management-artifacts` | Discovery, problem framing, PRDs, user stories, story maps, strategy and roadmaps |
 | `dev-flow` | **Base.** Grilling interview, domain modeling, deep-module vocabulary, issue-tracker setup, handoff and wait-what |
 | `dev-flow-plan` | Requirements interviews, research, prototypes, specs, tickets and issue triage. Also installs `dev-flow` |
-| `dev-flow-deliver` | Implementation, code review, pull requests, architecture upkeep and retrospectives. Also installs `dev-flow` and `dev-flow-testing` |
+| `dev-flow-deliver` | Implementation, code review (defects, standards, spec), pull requests, quality limits, safe migrations, observability, accessibility, release and rollback, architecture upkeep and retrospectives. Also installs `dev-flow` and `dev-flow-testing` |
 | `dev-flow-testing` | TDD, BDD with Gherkin, human-readable cases, generated tests, test agents, and a check that each PRD requirement has a passing test (needs Python 3) |
 | `dev-flow-bug-fixing` | One workflow for each bug: log it on the board, reproduce it, prove the root cause, write a failing test, fix. Also installs `dev-flow-testing` |
 | `dev-flow-verification` | Optional. Prove each change in the running application, with a feature map of your app and an always-on instruction for the order of the process |
@@ -61,6 +86,9 @@ local clone.
 Use `apm` to install these packages. The plugin commands of Claude Code and Copilot CLI
 cannot load them, because the content is in `.apm/`.
 
+**Windows:** if an install fails with `[WinError 3]`, the path is too long. Use a project folder with a path of
+less than about 70 characters, or enable long paths in Windows.
+
 ## Use the dev-flow packages
 
 ```bash
@@ -77,9 +105,15 @@ because it creates the triage labels only when `triage` is installed.
 | Write the spec, then the tickets | `/to-spec`, then `/to-tickets` | `dev-flow-plan` |
 | Agree on behaviour with examples, and link tests to requirements | `behavior-driven-development` | `dev-flow-testing` |
 | Build one ticket, or the full spec | `/implement` or `/implement-spec` | `dev-flow-deliver` |
+| Change a live database, or remove something that others use | `migrate-safely` | `dev-flow-deliver` |
+| Make a feature explain itself in production | `add-observability` | `dev-flow-deliver` |
+| Find defects, broken standards and missed requirements | `code-review` | `dev-flow-deliver` |
 | Prove the change in the running application | `verify-change` | `dev-flow-verification` |
 | Create the skill that drives your app, and its feature map | `create-verification-skill` | `dev-flow-verification` |
 | Audit the feature map, for example before a release | `maintain-verification-skill` | `dev-flow-verification` |
+| Audit a web interface for accessibility | `accessibility-audit` | `dev-flow-deliver` |
+| Release, with a tested way back | `plan-release` | `dev-flow-deliver` |
+| Agree on quality limits that nobody can lower without notice | `quality-bar` | `dev-flow-deliver` |
 | Learn from the session | `/retro` | `dev-flow-deliver` |
 | Process issues from other people | `/triage`, then `/implement` | `dev-flow-plan`, then `dev-flow-deliver` |
 | Fix a bug | `bug-fix-workflow`, which calls `root-cause-analysis` | `dev-flow-bug-fixing` |
@@ -94,6 +128,38 @@ passing test.
 skills call their own versions by these names. In Claude Code, set
 `"disableBundledSkills": true` in `~/.claude/settings.json` to prevent the conflict. This
 setting disables all bundled skills.
+
+**A number has one place.** A limit for one feature is an `NFR-001` in the spec. A limit for the full
+project is in `CONSTRAINTS.md`. `floor_guard.py` of the `quality-bar` skill (needs Python 3 and git)
+reports each change that weakens a limit, a test or a checker.
+
+There is no skill for a full security review. `code-review` reports the usual holes in a diff only.
+
+## Known issues
+
+Found in the tests of 3.1.0 on 25 December 2026, with Claude Code 2.1.302 and `claude-opus-5-6` on Windows 10.
+[evals/README.md](evals/README.md) has the results and the commands.
+
+| Issue | What to do now | Next step to troubleshoot |
+| --- | --- | --- |
+| `code-review` does not start for a short diff that is pasted into the chat (0 of 12 runs). The agent answers directly | Type `/code-review` | A new `description` and the `dev-flow-verification` instruction did not help. Try a longer diff, and an instruction that names this case |
+| On small changes, `code-review` can do all its axes without sub-agents, and `bug-fix-workflow` can skip the `test-design-reviewer` agent. Then no independent agent examined the work | Read the end of the answer, where the agent usually says so. Ask for the sub-agents | Find out if the skill text or the CLI causes it. `implement` did start them. Add a check to the flows |
+| On Windows, packages that include `dev-flow-testing` fail with `[WinError 3]` in a project folder with a path of about 90 characters | Use a path of less than about 70 characters | Shorten the example paths in `human-readable-tests`. Test if long paths in Windows also solve it |
+| `product-management-artifacts` has dead links to `workshop-facilitation` if `product-management` is not installed | Install the two packages together | Decide if the package must depend on `product-management` |
+
+## Not tested yet
+
+- [ ] **Skills that have no test with a real job:** `pr`, `triage`, `wayfinder`, `prototype`, `retro`, `research`,
+      `implement-spec`, `grill-with-docs`, `improve-codebase-architecture`, `maintain-verification-skill`, and
+      all skills outside the `dev-flow` packages. The flows in [evals/flows/](evals/flows/) show what is tested.
+- [ ] **Copilot and Codex:** the packages install, but no agent there used the skills.
+- [ ] **`implement` after its last correction:** it passed one time only. Run its flow again.
+- [ ] **`trace.py` after its last correction:** only the free tests ran, and not the flows that use it.
+- [ ] **3.1.0 from GitHub:** install it by name after the push. Only 3.0.0 was tested in this way.
+- [ ] **Too many starts:** only 6 small requests test that no skill starts. Add more.
+- [ ] **Value of the skills:** compare the flows with an agent that has no skills.
+- [ ] **Large projects and other models:** all flows use small projects and one model.
+- [ ] **`accessibility-audit`:** a person must test a corrected page with a real screen reader.
 
 ## Migrate from 2.x to 3.0
 
@@ -123,6 +189,7 @@ Uninstall the old bundle with `hcm uninstall` first.
 ```
 packages/<name>/
 ├── apm.yml                                  # name, version, dependencies, MCP servers
+├── README.md                                # for people: apm gives it to no agent
 └── .apm/
     ├── skills/<skill>/SKILL.md
     ├── agents/<agent>.agent.md
@@ -136,8 +203,12 @@ packages/<name>/
 - If a skill calls a skill of a package that it does not depend on, write "if installed".
 - Add each new package to `marketplace.packages` in the root `apm.yml`, and to the table in
   this README.
+- If you add, rename or remove a skill or agent, update the `README.md` of the package. A free test
+  compares the two.
 - All packages have the same `version` as the root `apm.yml`.
 - Run `apm pack` and commit `.claude-plugin/marketplace.json` with the change.
+- After each change, run the free tests. If you change what a skill does or its `description`, also run
+  its test with a real agent: see [evals/README.md](evals/README.md) for both.
 - Before a release, run `apm pack --check-versions --check-clean`.
 
 The `apm-authoring` package has the full instructions for agents. Install it when you work on
@@ -166,6 +237,7 @@ These upstream skills are not included: `ask-matt`, `teach`, and all skills in `
   and `root-cause-analysis`.
 - `implement` and `implement-spec` call those skills, and `verify-change` if it is installed.
 - `to-spec`, `to-tickets`, `code-review` and `pr` use requirement IDs.
+- `code-review` has a third axis, Defects, and rules for findings.
 - `code-review`, `pr` and `retro` ask for proof by execution.
 - `setup-matt-pocock-skills` mentions the `pr` skill only if that skill is installed.
 
@@ -173,3 +245,16 @@ The skills in `dev-flow-verification` come from [pstack](https://github.com/back
 by Lauren Tan (MIT), at commit `8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7`. `verify-change` and
 the always-on instruction are new. Some rules in `root-cause-analysis`, `bug-fix-workflow`,
 `test-driven-development`, `pr` and `retro` also come from pstack.
+
+The Python, TypeScript, C# and Svelte guides follow the
+[Google style guides](https://google.github.io/styleguide/) (CC BY 3.0) for names, layout and comments. Python and
+TypeScript also follow them for imports and exceptions, and Svelte for HTML and CSS. The text and the examples
+are new. Where Google states a rule, that rule applies. Where Google only permits something, a guide can be
+stricter, and rules on other subjects come from this repository.
+
+The ideas of `plan-release`, `migrate-safely`, `add-observability`, `quality-bar` and
+`accessibility-audit` come from [agent-skills](https://github.com/addyosmani/agent-skills) by Addy
+Osmani (MIT), at commit `702dac3bb2282d8c88c003acb15070e21331cd08`. The text is new and shorter.
+`floor_guard.py` is a Python port of its floor guard, with patterns for C#, Svelte and Odin. The Defects
+axis of `code-review`, `PUBLIC-APIS.md` in `codebase-design`, and some rules for slow bugs, change
+specs and ADRs also come from there.

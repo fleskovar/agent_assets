@@ -24,7 +24,8 @@ Tags:
 - `stdlib:` hand-rolled thing the standard library ships. Name the function.
 - `native:` dependency or code doing what the platform already does. Name the feature.
 - `yagni:` abstraction with one implementation, config nobody sets, layer with one caller.
-- `shrink:` same logic, fewer lines. Show the shorter form.
+- `shrink:` same logic, fewer lines, and at least as easy to read. Show the shorter form. Never
+  propose a nested comprehension, a nested ternary or a line past the length limit.
 
 ## Examples
 

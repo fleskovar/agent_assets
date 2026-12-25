@@ -1,6 +1,6 @@
 ---
 name: clean-code-svelte5
-description: Idiomatic Svelte 5 for the clean-code-developer standard — runes over stores, logic in `.svelte.ts` modules instead of components, typed `$props` interfaces, snippets over slots, `$derived` before `$effect`, effects kept in the component and the loader while the rules stay pure, single-exit derivations, context as dependency injection, and testing the logic outside the component. Use before writing or refactoring any Svelte 5 component or rune module.
+description: Idiomatic Svelte 5 for the clean-code-developer standard — runes over stores, logic in `.svelte.ts` modules instead of components, typed `$props` interfaces, snippets over slots, `$derived` before `$effect`, effects kept in the component and the loader while the rules stay pure, single-exit derivations, context as dependency injection, semantic HTML and simple CSS, and testing the logic outside the component. Use before writing or refactoring any Svelte 5 component or rune module, or its HTML and CSS.
 type: reference
 theme: code-craft
 best_for:
@@ -32,10 +32,10 @@ This is MVVM, and Svelte 5 gives you a clean file extension for each layer:
 
 ```
 src/lib/checkout/
-  domain/          pricing.ts  cart-rules.ts          # pure, no Svelte
+  domain/          pricing.ts  cart_rules.ts          # pure, no Svelte
   state/           cart.svelte.ts                     # runes, the view model
-  ports/           payment-gateway.ts                 # interfaces
-  adapters/        http-payment-gateway.ts
+  ports/           payment_gateway.ts                 # interfaces
+  adapters/        http_payment_gateway.ts
   components/      CartPanel.svelte  CartLine.svelte  # markup only
 ```
 
@@ -53,7 +53,7 @@ refactor waiting to happen — extract to `.svelte.ts`, not to another component
 ```svelte
 <script lang="ts">
   let count = $state(0);
-  let filters = $state<Filters>({ status: STATUS.open, query: '' });
+  let filters = $state<Filters>({ status: InvoiceStatus.OPEN, query: '' });
 </script>
 ```
 
@@ -99,9 +99,10 @@ const total = $derived(price * quantity);
 
 Rules when you do need one:
 
-- Return a cleanup function. Always, for subscriptions, timers and listeners.
+- Return a cleanup function. Always, for subscriptions, timers and listeners. If there is nothing
+  to clean up, use braces, because Svelte calls whatever function the effect returns.
 - Read only what should re-trigger it; wrap the rest in `untrack`.
-- Keep the body to a single call into a plain function. `$effect(() => syncCanvas(ctx, model))`
+- Keep the body to a single call into a plain function. `$effect(() => { syncCanvas(canvas, model); })`
   is testable; ten lines of canvas code inside the effect is not.
 - `$effect.pre` only when you genuinely need to run before DOM update.
 - Effects do not run during SSR — never put logic there that the server needs.
@@ -158,37 +159,59 @@ state lives — not in a component, and not in a legacy store.
 
 ```ts
 // checkout/state/cart.svelte.ts
+import { describeCheckoutError } from '../domain/checkout_errors';
 import { computeTotals } from '../domain/pricing';
+import { PaymentDeclinedError } from '../ports/payment_gateway';
 
-export function createCart(gateway: PaymentGateway, clock: Clock) {
-  let lines = $state<OrderLine[]>([]);
-  let status = $state<CheckoutStatus>({ kind: 'idle' });
+export class Cart {
+  lines = $state.raw<readonly OrderLine[]>([]);
+  status = $state.raw<CheckoutStatus>({ kind: 'idle' });
+  readonly totals = $derived(computeTotals(this.lines));
 
-  const totals = $derived(computeTotals(lines));
+  constructor(
+    private readonly gateway: PaymentGateway,
+    private readonly clock: Clock,
+  ) {}
 
-  async function checkout(): Promise<void> {
-    status = { kind: 'submitting' };
-    status = await gateway.charge(totals.grandTotal, clock.now());
+  addLine(line: OrderLine): void {
+    this.lines = [...this.lines, line];
   }
 
-  return {
-    get lines() { return lines; },
-    get totals() { return totals; },
-    get status() { return status; },
-    add(line: OrderLine) { lines = [...lines, line]; },
-    checkout,
-  };
+  async checkout(): Promise<void> {
+    this.status = { kind: 'submitting' };
+    try {
+      const receipt = await this.gateway.charge(this.totals.grandTotal, this.clock.now());
+      this.status = { kind: 'paid', receipt };
+    } catch (error) {
+      this.status = { kind: 'failed', message: describeCheckoutError(error) };
+      if (!(error instanceof PaymentDeclinedError)) throw error;
+    }
+  }
 }
 ```
 
-Two things this gets right that the obvious version gets wrong:
+Three things this gets right that the obvious version gets wrong:
 
-1. **Export a factory, not module-level state.** Module-level `$state` in
+1. **Export a class, not module-level state.** Module-level `$state` in
    SvelteKit is shared across every user on the server — a genuine data-leak bug,
-   not a style preference. A factory plus context gives you per-session state.
-2. **Expose reactivity through getters.** A plain `return { lines }` copies the
-   value and the reactivity is lost. Getters (or returning the `$state` object
-   itself and mutating it) preserve it.
+   not a style preference. `new Cart(...)` plus context gives you per-session state.
+2. **State is a public field, and collaborators are `private readonly`.** No `#lines` with a
+   getter that only returns it. TypeScript has no `{ get; private set; }`, so this is a rule for
+   people: components read the fields, and only the methods of the class write them. Do not
+   destructure an instance: `const { lines } = cart` is a snapshot.
+3. **The screen never stays on "submitting".** The gateway throws when it fails, so `checkout`
+   sets a state in the `catch` too. It throws unknown errors again, so that they reach the log.
+
+**In markup, call a method through an arrow with braces**:
+`onclick={() => { void cart.checkout(); }}`. With `onclick={cart.checkout}`, `this` is the button.
+`void` says that nobody waits for the promise.
+
+If a `$derived` field reads a field that the constructor assigns, TypeScript reports
+"used before its initialization". Use `$derived.by(() => ...)` there.
+
+Use a class and not a function that returns an object of getters: the class has a name, a type
+and visible fields. Declare classes and enums in `.ts` and `.svelte.ts` files: constructor
+parameter properties and `enum` do not work in a `<script lang="ts">` without a preprocessor.
 
 The same rule applies to arguments: **passing `count` into a function passes a
 number, not a reactive binding.** Pass a getter (`() => count`) when the callee
@@ -206,18 +229,25 @@ Context is Svelte's DI container. Type the key so `getContext` is not a
 stringly-typed cast:
 
 ```ts
-// checkout/state/cart-context.ts
+// checkout/state/cart_context.ts
 import { getContext, setContext } from 'svelte';
 
 const CART_KEY = Symbol('cart');
-type Cart = ReturnType<typeof createCart>;
 
-export const setCart = (cart: Cart) => setContext(CART_KEY, cart);
-export const getCart = (): Cart => getContext(CART_KEY);
+export function setCart(cart: Cart): Cart {
+  return setContext(CART_KEY, cart);
+}
+
+export function getCart(): Cart {
+  return getContext<Cart>(CART_KEY);
+}
 ```
 
+From Svelte 5.40, one line replaces both functions and the key:
+`export const [getCart, setCart] = createContext<Cart>();`.
+
 - **The composition root is the root layout** (`+layout.svelte`) or the app entry:
-  it constructs the concrete adapters and calls `setCart(createCart(gateway, clock))`.
+  it constructs the concrete adapters and calls `setCart(new Cart(gateway, clock))`.
   Everything below just calls `getCart()`.
 - `setContext` / `getContext` must run during component initialisation, not in a
   handler or an effect.
@@ -243,9 +273,9 @@ holds reactive state, `.svelte` and `+page.server.ts` hold the effects.**
   let total = $state(0);
 
   async function addLine(sku: Sku) {
-    const price = await fetch(`/api/price/${sku}`).then((r) => r.json());   // effect
-    lines.push({ sku, price, qty: 1 });                                     // state
-    total = lines.reduce((sum, l) => sum + l.price * l.qty, 0);             // rule
+    const price = await (await fetch(`/api/price/${sku}`)).json();   // effect
+    lines.push({ sku, price, quantity: 1 });                         // state
+    total = sumLines(lines);                                         // rule
     if (total > FREE_SHIPPING_THRESHOLD) shipping = 0;                      // rule
   }
 </script>
@@ -256,18 +286,16 @@ holds reactive state, `.svelte` and `+page.server.ts` hold the effects.**
 export function priceCart(lines: readonly OrderLine[], policy: ShippingPolicy): CartTotals { ... }
 
 // state/cart.svelte.ts — reactive state; derivations are pure calls into the domain
-export function createCart(gateway: PriceGateway) {
-  let lines = $state<OrderLine[]>([]);
-  const totals = $derived(priceCart(lines, SHIPPING_POLICY));   // rule, hoisted call
+export class Cart {
+  lines = $state.raw<readonly OrderLine[]>([]);
+  readonly totals = $derived(priceCart(this.lines, SHIPPING_POLICY));    // rule, hoisted call
 
-  return {
-    get lines() { return lines; },
-    get totals() { return totals; },
-    async addLine(sku: Sku) {                                    // the effect lives here
-      const price = await gateway.priceOf(sku);
-      lines = [...lines, { sku, price, qty: 1 }];
-    },
-  };
+  constructor(private readonly gateway: PriceGateway) {}
+
+  async addLine(sku: Sku): Promise<void> {                               // the effect lives here
+    const price = await this.gateway.priceOf(sku);
+    this.lines = [...this.lines, { sku, price, quantity: 1 }];
+  }
 }
 ```
 
@@ -276,7 +304,7 @@ export function createCart(gateway: PriceGateway) {
   an expression, `$derived.by(() => pureFunction(a, b))`, not a body with logic
   in it.
 - **`$effect` is the effect layer, and its body should be one call.**
-  `$effect(() => syncCanvas(ctx, model))` keeps the drawing rules in a pure
+  `$effect(() => { syncCanvas(canvas, model); })` keeps the drawing rules in a pure
   function you can test; ten lines inside the effect keeps them where nothing can
   reach them. An effect that assigns state is a `$derived` you have not written.
 - **Event handlers are the top of the stack in a component.** `onclick` reads the
@@ -306,10 +334,10 @@ returns in it is hiding a function that should be in the domain layer.
 ```ts
 // No — four exits inside a derivation
 const badge = $derived.by(() => {
-  if (!order) return BADGE.none;
-  if (order.status === STATUS.paid) return BADGE.paid;
-  if (order.isOverdue) return BADGE.overdue;
-  return BADGE.pending;
+  if (!order) return Badge.NONE;
+  if (order.status === OrderStatus.PAID) return Badge.PAID;
+  if (order.isOverdue) return Badge.OVERDUE;
+  return Badge.PENDING;
 });
 
 // Yes — the rule is a pure, exhaustive function in the domain; the rune calls it
@@ -342,6 +370,64 @@ design system — Svelte scopes it, so a local class needs no BEM ceremony.
 
 ---
 
+## HTML and CSS
+
+These are the rules of the Google HTML/CSS style guide that matter in a component.
+
+```svelte
+<!-- No -->
+<div id="cartLine" class="cartLine red_text" onclick={removeLine}>
+  <img src={line.photoUrl}>
+  <span style="font-size: 20px">{line.name}</span>
+</div>
+
+<style>
+  #cartLine { padding-top: 0px; padding-right: 8px; padding-bottom: 0px; padding-left: 8px; }
+  div.red_text { color: #FF0000 !important; }
+</style>
+
+<!-- Yes -->
+<article class="cart-line" class:sold-out={line.isSoldOut}>
+  <img src={line.photoUrl} alt={line.photoDescription} />
+  <h3 class="product-name">{line.name}</h3>
+  <button type="button" onclick={removeLine}>Remove</button>
+</article>
+
+<style>
+  .cart-line {
+    padding: 0 8px;
+  }
+
+  .product-name {
+    font-size: 1.25rem;
+  }
+
+  .sold-out {
+    color: #f00;
+  }
+</style>
+```
+
+- **Use each element for its purpose.** A `<button>` does something, an `<a href>` goes
+  somewhere, `<h1>` to `<h6>` are headings, `<ul>` is a list. Then the keyboard and the screen
+  reader work without more code. A `<div>` with `onclick` has none of that.
+- **Each `<img>` has an `alt`** that says what it shows, and `alt=""` if it is only decoration.
+  Videos have captions.
+- **A class name says what the element is for, not how it looks**: `sold-out`, not `red-text`.
+  Lower case, words with a hyphen, short but not cryptic: `nav` and `author`, not `atr`.
+- **Style by class only.** No `#id` selectors, no element name in front of a class
+  (`.error`, not `div.error`), no `!important`, no `style="..."` for something that is not
+  calculated.
+- **An `id` only if something must point to it** (`for`, `aria-describedby`). Take it from
+  `$props.id()`, so that two copies of the component do not have the same one. A fixed `id` has a
+  hyphen, `user-profile`, because the browser makes a global variable of `userProfile`.
+- **Short values**: shorthand properties (`padding: 0 8px`), no unit after `0`, a zero in front
+  of `0.8em`, and three-digit colours if possible (`#ebc`).
+- **Lower case and double quotes** in HTML, and `https:` for each external file.
+- Not used here: Google also permits you to leave out optional end tags. Write them.
+
+---
+
 ## Tests
 
 vitest, with `vitest-browser-svelte` (or `@testing-library/svelte`) for the few
@@ -359,8 +445,8 @@ it('applies the bulk discount above the threshold', () => {
 // .svelte.ts — runes outside a component need an effect root
 it('moves to submitting while the gateway is in flight', async () => {
   const cleanup = $effect.root(() => {
-    const cart = createCart(fakeGateway, fixedClock);
-    cart.add(line);
+    const cart = new Cart(fakeGateway, fixedClock);
+    cart.addLine(line);
     void cart.checkout();
     expect(cart.status.kind).toBe('submitting');
   });
@@ -388,6 +474,8 @@ prettier --write .
 vitest run
 ```
 
+- `.prettierrc` has `"singleQuote": true` and `prettier-plugin-svelte`: single quotes in the
+  script, double quotes in the markup.
 - `lang="ts"` on every `<script>`, and `svelte-check` in CI — it type-checks the
   markup, which `tsc` alone does not.
 - `eslint-plugin-svelte` with `svelte/valid-compile`, plus the a11y warnings left
@@ -407,7 +495,7 @@ vitest run
 - **Exporting a reassigned `let` from a `.svelte.ts` module does not work** — the
   binding is not live to importers. Export a getter or an object.
 - **Module-level `$state` in SvelteKit is shared across server requests.** Use a
-  factory + context. This is a security bug, not a style issue.
+  class + context. This is a security bug, not a style issue.
 - **`$effect` that writes state it also reads** loops. If you meant a derivation,
   write `$derived`.
 - **Proxies escaping into non-Svelte code** — `$state.snapshot` first, or use

@@ -30,6 +30,10 @@ Use this template for writing the PR body:
 **Blast Radius:** <one-word description>
 
 <optional: potential ramifications of merge>
+
+**Undo:** <the steps, or "revert this commit">
+
+**Seen, not changed:** <optional: problems near this change, with their issue>
 ```
 
 ## Sections
@@ -172,5 +176,7 @@ Execution-based evidence is A-tier. Test results, console output. Show the exact
 Describe whether it's a one-way or two-way door. You can walk back through two-way doors, but not one-way doors. A PR that is cheap to roll back is lower risk. Changes that involve destructive actions or hard-to-reverse decisions are one-way doors.
 
 Most changes are safe because of one fact ("this only removes expired entries"). Name that fact, and prove it with a command or a test that you ran. If you did not prove it, write "unproven". Look where a text search stops: serialized data, database columns, feature flags, and other services that read the same bytes.
+
+**Undo** says what a person does if this goes wrong after the merge. A revert restores code and not data: if this change writes data in a new form, say what occurs to those records. If there is no way back, this is a one-way door.
 
 The blast radius is the potential impact or scope of the changes introduced by this PR. Consider all possibilities. Examples are layout shift, breakages for consumers, mobile responsiveness, etc.

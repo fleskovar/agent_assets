@@ -72,6 +72,8 @@ def links(paths):
     """Yield (ids, test name, location, skipped) for each test that names a requirement."""
     title = re.compile(r"^\s*(?:Scenario Outline|Scenario Template|Scenario|Example):\s*(.*)")
     method = re.compile(r"\bdef\s+(\w+)|\b(?:void|Task|ValueTask|fun|func|fn)\s+(\w+)\s*[(<]|^\s*(\w+)\s*::\s*proc")
+    # A comment counts only if it starts with the IDs, in a test file, directly above the test.
+    comment = re.compile(rf"\s*(?:#|//)\s*((?:{ID}(?:\s*,\s*|\s+and\s+)?)+)(?![\w.-]*\d)")
     for path in files(paths):
         if path.suffix == ".feature":
             feature, rule, tags = set(), set(), set()
@@ -96,18 +98,26 @@ def links(paths):
                 if re.match(r"\W*Requirement\W", line) and (ids := set(re.findall(ID, line))):
                     yield ids, CASE + path.parent.name, f"{path}:{n}", False
         elif path.suffix in CODE:
-            waiting, where = set(), ""
+            waiting, noted, where = set(), set(), ""
+            is_test = re.search(r"(^|[._-])(tests?|spec)(?=[._-])|(Tests?|Spec)\.", path.name)
             for n, line in enumerate(read(path), 1):
                 quoted = re.search(r"\b(?:test|it)(?:\.\w+)*\(\s*([\"'`])(.*?)\1", line)
-                if quoted and (ids := set(re.findall(ID, quoted[2]))):
+                if quoted and (ids := set(re.findall(ID, quoted[2])) | noted):
                     yield ids, quoted[2], f"{path}:{n}", False
+                    noted = set()
                     continue
+                if is_test and (m := comment.match(line)):
+                    noted |= set(re.findall(ID, m[1]))
+                elif not line.strip():
+                    noted = set()
                 if re.match(r"\s*[@\[]", line) and (ids := set(re.findall(ID, line))):
                     waiting |= ids
                     where = f"{path}:{n}"
-                if waiting and (m := method.search(line)):
-                    yield waiting, next(g for g in m.groups() if g), where, False
-                    waiting = set()
+                if (waiting or noted) and (m := method.search(line)):
+                    yield waiting | noted, next(g for g in m.groups() if g), where if waiting else f"{path}:{n}", False
+                    waiting, noted = set(), set()
+                elif not re.match(r"\s*(?:[@\[#)\]]|//)", line) and not line.startswith((" ", "\t")):
+                    noted = set()  # other code is between the comment and the next test
             if waiting:
                 yield waiting, "", where, False
 

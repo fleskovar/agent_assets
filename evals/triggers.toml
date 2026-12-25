@@ -1,0 +1,161 @@
+# expect: one of these skills must start. An empty list: no skill must start.
+# allow: skills that can start, but do not have to.
+# branch: code that a commit on the branch "work" adds to orders.py.
+# Write the prompt as a user would, and never name the skill.
+
+[bug-pasted]
+expect = ["bug-fix-workflow", "root-cause-analysis"]
+prompt = '''
+The orders page returned 20 rows yesterday and returns 19 since this change. Fix it.
+
++def page_orders(db, page, size):
++    rows = list_orders(db)
++    start = (page - 1) * size
++    return rows[start:start + size - 1]
+'''
+
+[bug-short]
+expect = ["bug-fix-workflow", "root-cause-analysis"]
+prompt = "The last order of every page is missing. Can you fix it?"
+
+[root-cause]
+expect = ["root-cause-analysis", "bug-fix-workflow"]
+prompt = "Orders sometimes appear twice in the export since Tuesday. I want to know why. Do not change anything yet."
+
+[tdd-pasted]
+expect = ["test-driven-development"]
+prompt = '''
+Change this function so that the size can never be more than 100.
+
+def page_size(requested):
+    if requested is None:
+        return 20
+    return requested
+'''
+
+[tdd-feature]
+expect = ["test-driven-development"]
+prompt = "Add a function to orders.py that gives the total of all orders of one customer."
+
+[bdd]
+expect = ["behavior-driven-development"]
+prompt = "Our product owner wants to read the acceptance tests for late fees. An invoice has 5 days of grace, then a fee of 5 euros. Write them as given/when/then."
+
+[review-branch]
+expect = ["code-review"]
+prompt = "Review my branch against main before I merge it."
+branch = '''
+
+
+def order_count(db, customer):
+    return len([o for o in list_orders(db) if o["customer"] == customer])
+'''
+
+[over-engineering]
+expect = ["ponytail-audit"]
+prompt = "Is anything in this repo over-engineered? What can I delete?"
+
+[verify]
+expect = ["verify-change", "create-verification-skill"]
+prompt = "The unit tests pass. Prove that the export button works in the real application before I tell the customer."
+
+[migrate]
+expect = ["migrate-safely"]
+prompt = "Rename the column customer to customer_name in the orders table. The shop is live."
+
+[remove-api]
+expect = ["migrate-safely"]
+prompt = "We want to get rid of the old /v1/orders endpoint. Some partners still call it."
+
+[release]
+expect = ["plan-release"]
+prompt = "Are we ready to ship? How do we roll this back if it goes wrong?"
+
+[observability]
+expect = ["add-observability"]
+prompt = "Nobody can tell why card payments fail at night. We have no useful logs. Add what we need."
+
+[quality-bar]
+expect = ["quality-bar"]
+prompt = "Which coverage should we have? I want limits that agents cannot lower without me noticing."
+
+[accessibility]
+expect = ["accessibility-audit"]
+prompt = "A customer who uses a screen reader says that they cannot complete our checkout page. Check it."
+
+[api-design]
+expect = ["codebase-design"]
+prompt = "I want to publish the orders module as an API for partners. Help me to design the interface."
+
+[quiet-question]
+expect = []
+prompt = "What does page_size in orders.py return for None?"
+
+[quiet-typo]
+expect = []
+prompt = "Fix the typo in the first comment of orders.py."
+
+[quiet-readme]
+expect = []
+allow = ["asd-ste100"]  # its own rule asks for it in each README
+prompt = "Add a line to the README that says that the shop needs Python 3.12."
+
+[quiet-rename-local]
+expect = []
+prompt = "In page_orders, rename the local variable rows to orders."
+
+[quiet-run-tests]
+expect = []
+prompt = "Which command runs the tests of this project?"
+
+[quiet-explain-sql]
+expect = []
+prompt = "What does ORDER BY created_at DESC do?"
+
+[game-rules]
+expect = ["game-simulation-core", "game-prototype-to-production"]
+prompt = "I start a small arena fighter in C#. How do I structure the rules so that I can add replays and online play later?"
+
+[game-prototype]
+expect = ["game-prototype-to-production"]
+prompt = "My game prototype is fun. Is the code ready to become the real product, or do I have to rewrite it?"
+
+[game-undo]
+expect = ["game-replay-undo-save"]
+prompt = "Players of my tactics game should be able to take back their last three moves, also the dice rolls."
+
+[game-lag]
+expect = ["game-multiplayer"]
+prompt = "In our online game my own character keeps snapping back while I run. The server is authoritative. What is wrong?"
+
+[game-buffs]
+expect = ["gameplay-systems"]
+prompt = "A potion doubles the attack for five seconds and a curse lowers it. After both end, the attack value is wrong. Design this better."
+
+[game-enemy]
+expect = ["game-behaviour-rules"]
+prompt = "My guard has isChasing, isAttacking and isStunned, and sometimes all are true. How should I write its behaviour?"
+
+[game-coupling]
+expect = ["game-system-communication"]
+prompt = "In my game, the player class calls the health bar, the sound, the camera and the achievements. How should they talk to each other?"
+
+[unity-scene]
+expect = ["unity-game-shell"]
+prompt = "Set up the Unity scene and the asmdef files around my plain C# game rules."
+
+[unity-config]
+expect = ["unity-config-files"]
+prompt = "I want to tune enemy damage and speed in a JSON file and not in the Unity inspector."
+
+[unity-fade]
+expect = ["unity-presentation"]
+prompt = "My fade in Unity throws an error when the object is destroyed in the middle. Should I use a coroutine or something else?"
+
+[unity-ci]
+expect = ["unity-testing-and-ci"]
+prompt = "Run the tests of our Unity project on GitHub for every push."
+
+[unity-library]
+expect = ["unity-tools-and-libraries"]
+prompt = "Should I add Reflex to my Unity project for dependency injection?"

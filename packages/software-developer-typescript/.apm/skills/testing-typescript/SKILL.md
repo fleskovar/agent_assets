@@ -25,7 +25,7 @@ Assumes Node 20+, TypeScript 5.4+, ESM.
 | Job | Use | Notes |
 | --- | --- | --- |
 | Runner + assertions | **Vitest** | Native ESM and TS, Jest-compatible API, fast watch. Jest only if the repo already has it |
-| Parametrisation | `it.each` / `describe.each` | Tagged-template form gives readable names |
+| Parametrisation | `it.each` / `describe.each` | An array of objects: typed, and `$field` works in the name |
 | Fakes | a hand-written object implementing the interface | Type-checked; `vi.fn()` is not |
 | Mocking | `vi.mock`, `vi.spyOn` | Last resort, at your own ports. Never mock a library you do not own |
 | Property-based | **fast-check** (`@fast-check/vitest`) | `test.prop` integrates with Vitest |
@@ -47,12 +47,12 @@ alongside `vitest`, and `ts-jest` — it is the slowest option available.
 
 ```
 tests/
-  unit/billing/          lateFees.test.ts
-  properties/billing/    lateFees.properties.test.ts
+  unit/billing/          late_fees.test.ts
+  properties/billing/    late_fees.properties.test.ts
   cases/                 run-case.ts                 # loader + debug entry point
                          case-runner.test.ts         # one describe per folder
                          overdue-invoice-fees/{inputs,outputs,README.md}
-  integration/billing/   feeLedgerRepo.test.ts
+  integration/billing/   fee_ledger_repository.test.ts
   e2e/                   billing.spec.ts             # Playwright, separate config
   setup.ts                                          # MSW server, global hooks
 ```
@@ -68,43 +68,49 @@ never run in the fast loop.
 ### One behaviour, several inputs
 
 ```ts
-describe.each`
-  daysOverdue | expectedReason
-  ${-1}       | ${"not_yet_due"}
-  ${0}        | ${"within_grace_period"}
-  ${5}        | ${"within_grace_period"}
-  ${6}        | ${"accrued"}
-`("an invoice $daysOverdue days overdue", ({ daysOverdue, expectedReason }) => {
-  it(`is ${expectedReason}`, () => {
-    const invoice = anInvoice({ dueDate: minusDays(AS_OF, daysOverdue) });
+it.each([
+  { daysOverdue: -1, expectedReason: 'not_yet_due' },
+  { daysOverdue: 0, expectedReason: 'within_grace_period' },
+  { daysOverdue: 5, expectedReason: 'within_grace_period' },
+  { daysOverdue: 6, expectedReason: 'accrued' },
+])('$daysOverdue days overdue is $expectedReason', ({ daysOverdue, expectedReason }) => {
+  const invoice = makeInvoice({ dueDate: minusDays(AS_OF, daysOverdue) });
 
-    const assessment = assessLateFees([invoice], POLICY, AS_OF);
+  const assessment = assessLateFees([invoice], POLICY, AS_OF);
 
-    expect(outcomeOf(assessment, invoice.invoiceId)).toBe(expectedReason);
-  });
+  expect(outcomeOf(assessment, invoice.invoiceId)).toBe(expectedReason);
 });
 ```
+
+Use an array of objects, and not the tagged template with `|` columns: there, each value is `any`.
 
 The `5`/`6` pair is the point — one row alone cannot distinguish `<=` from `<`.
 
 ### Failures
 
 ```ts
-it("rejects a negative rate", () => {
+it('rejects a negative rate', () => {
   expect(() => makePolicy({ dailyRateBps: -1 })).toThrowError(/dailyRateBps must be >= 0/);
 });
 ```
 
 A bare `toThrow()` passes when the test itself has a typo. Always constrain it.
-For rejected promises: `await expect(p).rejects.toThrowError(/…/)`.
+Give it the error class if there is one: `toThrowError(RefundTooLargeError)`.
+For rejected promises: `await expect(promise).rejects.toThrowError(...)`.
 
 ### Fakes over `vi.mock`
 
 ```ts
 class InMemoryInvoiceRepository implements InvoiceRepository {
-  constructor(private readonly byId = new Map<string, Invoice>()) {}
-  get(id: string): Invoice | undefined { return this.byId.get(id); }
-  save(invoice: Invoice): void { this.byId.set(invoice.invoiceId, invoice); }
+  private readonly invoicesById = new Map<string, Invoice>();
+
+  get(invoiceId: string): Invoice | undefined {
+    return this.invoicesById.get(invoiceId);
+  }
+
+  save(invoice: Invoice): void {
+    this.invoicesById.set(invoice.invoiceId, invoice);
+  }
 }
 ```
 
@@ -114,10 +120,15 @@ compiling forever and answers methods that no longer exist.
 ### Builders
 
 ```ts
-const anInvoice = (overrides: Partial<Invoice> = {}): Invoice => ({
-  invoiceId: "INV-0001", status: "OPEN", totalMinorUnits: 10_000, dueDate: "2026-03-01",
-  ...overrides,
-});
+function makeInvoice(overrides: Partial<Invoice> = {}): Invoice {
+  return {
+    invoiceId: 'INV-0001',
+    status: InvoiceStatus.OPEN,
+    totalMinorUnits: 10_000,
+    dueDate: '2026-03-01',
+    ...overrides,
+  };
+}
 ```
 
 ### Assertions worth knowing
@@ -152,10 +163,10 @@ TypeScript-specific notes:
 ## Generated tests
 
 ```ts
-import { fc, test } from "@fast-check/vitest";
+import { fc, test } from '@fast-check/vitest';
 
 test.prop([fc.array(arbInvoice(), { maxLength: 25 }), arbPolicy()])(
-  "a fee never exceeds the cap",
+  'a fee never exceeds the cap',
   (invoices, policy) => {
     const { assessed } = assessLateFees(invoices, policy, AS_OF);
     return assessed.every((fee) => fee.feeMinorUnits <= capFor(invoices, fee, policy));

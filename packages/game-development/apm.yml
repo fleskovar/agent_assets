@@ -1,0 +1,11 @@
+name: game-development
+version: 3.1.0
+description: >-
+  Guides for games that need replays, undo, saves or multiplayer, for any engine: rules as a separate
+  simulation, from prototype to production, gameplay systems, behaviour and communication between systems.
+  Includes tested C# code. Also installs software-developer-csharp.
+author: FL
+includes: auto
+dependencies:
+  apm:
+    - ../software-developer-csharp

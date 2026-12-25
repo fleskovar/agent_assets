@@ -1,5 +1,5 @@
 name: agent-assets
-version: 3.0.0
+version: 3.1.0
 description: Skills, agents and instructions for software development and product management.
 author: fleskovar
 license: MIT
@@ -37,6 +37,14 @@ marketplace:
       source: ./packages/software-developer-svelte5
       category: development
       tags: [svelte, typescript, clean-code, design-patterns, testing]
+    - name: game-development
+      source: ./packages/game-development
+      category: development
+      tags: [games, simulation, replay, undo, multiplayer, gameplay]
+    - name: game-development-unity
+      source: ./packages/game-development-unity
+      category: development
+      tags: [unity, games, csharp, asmdef, ci]
     - name: product-management
       source: ./packages/product-management
       category: product-management
@@ -56,7 +64,7 @@ marketplace:
     - name: dev-flow-deliver
       source: ./packages/dev-flow-deliver
       category: development
-      tags: [implementation, code-review, pull-request, architecture]
+      tags: [implementation, code-review, release, migration, observability, quality-gates, accessibility]
     - name: dev-flow-testing
       source: ./packages/dev-flow-testing
       category: development

@@ -75,22 +75,20 @@ Case data must reach the output directory:
 ### One behaviour, several inputs
 
 ```csharp
-public static TheoryData<int, SkipReason> NotChargeableDays => new()
-{
-    { -1, SkipReason.NotYetDue },
-    {  0, SkipReason.WithinGracePeriod },
-    {  5, SkipReason.WithinGracePeriod },   // boundary, inclusive
+public static TheoryData<int, SkipReason> NotChargeableDays => new() {
+  { -1, SkipReason.NotYetDue },
+  { 0, SkipReason.WithinGracePeriod },
+  { 5, SkipReason.WithinGracePeriod },  // boundary, inclusive
 };
 
 [Theory]
 [MemberData(nameof(NotChargeableDays))]
-public void Invoice_not_past_grace_is_skipped(int daysOverdue, SkipReason expected)
-{
-    var invoice = AnInvoice(dueDate: AsOf.AddDays(-daysOverdue));
+public void Invoice_not_past_grace_is_skipped(int daysOverdue, SkipReason expected) {
+  var invoice = AnInvoice(dueDate: AsOf.AddDays(-daysOverdue));
 
-    var assessment = LateFees.Assess([invoice], Policy, AsOf);
+  var assessment = LateFees.Assess([invoice], Policy, AsOf);
 
-    Assert.Equal(expected, assessment.Skipped.Single().Reason);
+  Assert.Equal(expected, assessment.Skipped.Single().Reason);
 }
 ```
 
@@ -111,14 +109,16 @@ passes when the test itself is broken.
 ### Fakes over mocks
 
 ```csharp
-internal sealed class InMemoryInvoiceRepository : IInvoiceRepository
-{
-    private readonly Dictionary<string, Invoice> _byId;
-    public InMemoryInvoiceRepository(params Invoice[] invoices) =>
-        this._byId = invoices.ToDictionary(i => i.InvoiceId);
+internal sealed class InMemoryInvoiceRepository : IInvoiceRepository {
+  private readonly Dictionary<string, Invoice> _invoicesById;
 
-    public Invoice? Get(string invoiceId) => this._byId.GetValueOrDefault(invoiceId);
-    public void Save(Invoice invoice) => this._byId[invoice.InvoiceId] = invoice;
+  public InMemoryInvoiceRepository(params Invoice[] invoices) {
+    _invoicesById = invoices.ToDictionary(invoice => invoice.InvoiceId);
+  }
+
+  public Invoice? Get(string invoiceId) => _invoicesById.GetValueOrDefault(invoiceId);
+
+  public void Save(Invoice invoice) => _invoicesById[invoice.InvoiceId] = invoice;
 }
 ```
 
@@ -160,12 +160,10 @@ case name is the test's display name), `CaseDebugProgram.cs`, and the `Makefile`
 [Fact]
 [Trait("Category", "Property")]
 public void Fee_never_exceeds_the_cap() =>
-    Gen.Select(GenInvoices, GenPolicy)
-       .Sample((invoices, policy) =>
-       {
-           var assessment = LateFees.Assess(invoices, policy, AsOf);
-           return assessment.Assessed.All(fee => fee.FeeMinorUnits <= CapFor(invoices, fee, policy));
-       }, iter: Iterations);
+    Gen.Select(GenInvoices, GenPolicy).Sample((invoices, policy) => {
+      var assessment = LateFees.Assess(invoices, policy, AsOf);
+      return assessment.Assessed.All(fee => fee.FeeMinorUnits <= CapFor(invoices, fee, policy));
+    }, iter: Iterations);
 ```
 
 - **CsCheck** shrinks well and is fast; its `Sample.Concurrent` finds race
@@ -181,18 +179,16 @@ public void Fee_never_exceeds_the_cap() =>
 ## Integration tests
 
 ```csharp
-public sealed class PostgresFixture : IAsyncLifetime
-{
-    public PostgreSqlContainer Container { get; } =
-        new PostgreSqlBuilder().WithImage("postgres:16-alpine").Build();
+public sealed class PostgresFixture : IAsyncLifetime {
+  public PostgreSqlContainer Container { get; } =
+      new PostgreSqlBuilder().WithImage("postgres:16-alpine").Build();
 
-    public async Task InitializeAsync()
-    {
-        await Container.StartAsync();
-        await Migrations.RunAsync(Container.GetConnectionString());
-    }
+  public async Task InitializeAsync() {
+    await Container.StartAsync();
+    await Migrations.RunAsync(Container.GetConnectionString());
+  }
 
-    public Task DisposeAsync() => Container.DisposeAsync().AsTask();
+  public Task DisposeAsync() => Container.DisposeAsync().AsTask();
 }
 ```
 

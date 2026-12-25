@@ -8,34 +8,39 @@
  * One `describe` per case folder, discovered from disk, so adding a case is
  * adding a folder — never editing this file.
  */
-import { readdirSync, readFileSync, statSync, writeFileSync, mkdirSync } from "node:fs";
+import { readdirSync, statSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { runCase, CASES_ROOT, JSON_INDENT } from "./run-case";
+import { CASES_ROOT, JSON_INDENT, readJson, runCase } from "./run-case";
 
 const UPDATE_BASELINES = process.env.UPDATE_BASELINES === "1";
 
-const caseNames = (): string[] =>
-  readdirSync(CASES_ROOT)
-    .filter((name) => statSync(join(CASES_ROOT, name, "inputs")).isDirectory())
-    .sort();
+function listCaseNames(): string[] {
+  const folderNames = readdirSync(CASES_ROOT).sort();
+  return folderNames.filter((name) => statSync(join(CASES_ROOT, name, "inputs")).isDirectory());
+}
 
-const readBaselines = (caseDir: string): Record<string, unknown> =>
-  Object.fromEntries(
-    readdirSync(join(caseDir, "outputs"))
-      .filter((name) => name.endsWith(".json"))
-      .sort()
-      .map((name) => [name, JSON.parse(readFileSync(join(caseDir, "outputs", name), "utf8"))]),
-  );
+function readBaselines(caseDir: string): Record<string, unknown> {
+  const outputsFolder = join(caseDir, "outputs");
+  const baselines: Record<string, unknown> = {};
 
-const writeBaselines = (caseDir: string, actual: Record<string, unknown>): void => {
+  for (const fileName of readdirSync(outputsFolder).sort()) {
+    if (fileName.endsWith(".json")) {
+      baselines[fileName] = readJson(join(outputsFolder, fileName));
+    }
+  }
+
+  return baselines;
+}
+
+function writeBaselines(caseDir: string, actual: Record<string, unknown>): void {
   mkdirSync(join(caseDir, "outputs"), { recursive: true });
   for (const [name, document] of Object.entries(actual)) {
     writeFileSync(join(caseDir, "outputs", name), `${JSON.stringify(document, null, JSON_INDENT)}\n`);
   }
-};
+}
 
-describe.each(caseNames())("case %s", (caseName) => {
+describe.each(listCaseNames())("case %s", (caseName) => {
   const caseDir = join(CASES_ROOT, caseName);
 
   it("matches its baseline outputs", () => {

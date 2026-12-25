@@ -1,5 +1,5 @@
 name: technical-writing
-version: 3.0.0
+version: 3.1.0
 description: >-
   Write and rewrite technical English as ASD-STE100 Simplified Technical English, for
   readers and agents that cannot ask questions. Includes a linter for the

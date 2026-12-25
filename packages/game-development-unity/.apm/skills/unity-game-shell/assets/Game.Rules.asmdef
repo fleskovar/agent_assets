@@ -1,0 +1,6 @@
+{
+    "name": "Game.Rules",
+    "rootNamespace": "Game.Rules",
+    "references": [],
+    "noEngineReferences": true
+}

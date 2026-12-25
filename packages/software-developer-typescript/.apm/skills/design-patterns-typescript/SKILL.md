@@ -1,6 +1,6 @@
 ---
 name: design-patterns-typescript
-description: The design patterns from the clean-code-developer standard in idiomatic TypeScript — closures and factory functions instead of class hierarchies, discriminated unions instead of Visitor and State, Result types instead of thrown errors, and where a class is still the right answer. Use when choosing how to structure TypeScript code, not just how to write a line of it.
+description: The design patterns from the clean-code-developer standard in TypeScript that a Python or C# developer recognises — small classes with constructor injection for anything with collaborators, plain functions for rules, discriminated unions instead of Visitor and State, named `Error` classes for failure, and no closure factories or dependency-injection container. Use when choosing how to structure TypeScript code, not just how to write a line of it.
 type: reference
 theme: code-craft
 best_for:
@@ -14,29 +14,34 @@ best_for:
 `subagents/clean-code-developer.md` says to use the well-known patterns and name
 them out loud. This file says what each one looks like in TypeScript.
 
-**Two forces collapse most GoF patterns here.** Functions are values and closures
-capture state, so anything that was a one-method object is a function. And the
-type system has *closed unions with exhaustiveness checking*, which replaces the
-whole family of patterns invented to dispatch on type without a `switch`.
+Three questions decide the form of almost every pattern here:
 
-Use the collapsed form and **keep the name** in the symbol.
+1. **Does it have collaborators or state?** Then it is a small **class**. The constructor
+   receives the collaborators, and named methods do the work, exactly as in C# or Python.
+2. **Is it a rule over values?** Then it is a plain **function** in a module.
+3. **Is it a closed set of shapes?** Then it is a **discriminated union** with an exhaustive
+   `switch`, which replaces the patterns that dispatch on type.
 
-| Pattern | TypeScript form | Class form when… |
+TypeScript also permits a fourth form: a function that returns functions, and keeps its state
+in a closure. **Do not use it.** The reader must run it in their head to know what exists, and
+its type has no name. Keep the name of the pattern in the symbol.
+
+| Pattern | TypeScript form | Notes |
 | --- | --- | --- |
-| Strategy | A function, or a `Record` of functions | The strategy holds state or has several methods |
-| Factory | A `createX()` function | Never — factory *classes* have no purpose here |
-| Singleton | A module-level `const` from the composition root | Never in app code |
-| Adapter | An object satisfying a port interface | Either form; class if it holds a connection |
-| Facade | A module, or an object returned by a factory | It owns a lifecycle |
-| Decorator (GoF) | A function wrapping an object of the same interface | — |
-| Template Method | A higher-order function | — |
-| Command | A closure, or a discriminated-union action object | It is queued, logged or undone |
-| Observer | A typed emitter with an unsubscribe return | — |
+| Strategy | A function with a named type, or a `Record` of them | An interface and classes when it has state or several methods |
+| Factory | A `createX()` function that chooses an implementation | With one implementation, call `new` |
+| Singleton | One instance that the composition root makes | Never a global that a module exports |
+| Adapter | A class that `implements` a port | — |
+| Facade | A class, or a module of a few functions | — |
+| Decorator (GoF) | A class that `implements` a port and receives another one | — |
+| Template Method | A function that takes the varying step as a named function | — |
+| Command | A discriminated union: data, not a closure | It can be logged, saved, replayed and undone |
+| Observer | A class with `subscribe` and `unsubscribe`, or `EventTarget` | — |
 | State / Visitor | Discriminated union + exhaustive `switch` | — |
 | Builder | An options object; a fluent chain only for query DSLs | — |
 | Iterator | A generator function | Never hand-write one |
-| Repository | An object satisfying a port interface | — |
-| DI container | Factory functions + a composition root | The framework imposes one (Nest, Angular) |
+| Repository | A class that `implements` a port | — |
+| DI container | Constructors + a composition root | A container only if the framework has one (Nest, Angular) |
 
 ---
 
@@ -78,139 +83,155 @@ new variants come from other modules — which, in application code, is rare.
 ## Strategy
 
 ```ts
-// The collapsed form — a named type alias is what makes it a pattern
-export type RetryDelay = (attempt: number) => Milliseconds;
+// A named function type is what makes it a pattern
+export type RetryDelay = (attempt: number) => number;
 
-export const exponentialBackoff: RetryDelay = (attempt) => BASE_DELAY_MS * BACKOFF ** attempt;
-export const fixedDelay: RetryDelay = () => BASE_DELAY_MS;
-
-export async function callWithRetry<T>(
-  action: () => Promise<T>,
-  delay: RetryDelay,
-  attempts: number,
-): Promise<T> { ... }
+export const exponentialDelayMs: RetryDelay = (attempt) => BASE_DELAY_MS * BACKOFF_FACTOR ** attempt;
+export const fixedDelayMs: RetryDelay = () => BASE_DELAY_MS;
 ```
+
+A constant that implements a named function type is the one place for a module-level arrow.
+If the body needs a second line, write a `function` with the same signature.
 
 **A `Record` of strategies** when the choice comes from data — it is a lookup table
 with compile-time completeness:
 
 ```ts
-const FORMATTERS = {
-  csv: formatCsv,
-  json: formatJson,
-  parquet: formatParquet,
-} as const satisfies Record<ExportFormat, Formatter>;
+const FORMATTERS: Readonly<Record<ExportFormat, ReportFormatter>> = {
+  [ExportFormat.CSV]: formatAsCsv,
+  [ExportFormat.JSON]: formatAsJson,
+  [ExportFormat.PARQUET]: formatAsParquet,
+};
 
-const format = FORMATTERS[request.format];   // no switch, no default case to forget
+const formatReport = FORMATTERS[request.format];   // no switch, no default case to forget
 ```
 
-`satisfies Record<ExportFormat, Formatter>` makes a missing format a compile error.
+The `Record<ExportFormat, ...>` type makes a missing format a compile error.
+
+When a strategy has settings of its own, it is a class behind an interface
+(`class TieredPricing implements PricingRule`), not a function that returns a function.
 
 ---
 
 ## Factory
 
-Factory functions, not factory classes. A `class XFactory { create() }` in
-TypeScript is a function that made you type the word `new`.
+A function that chooses the implementation. No `class XFactory`, and no factory where
+`new X(...)` says it all.
 
 ```ts
 export function createPaymentGateway(config: GatewayConfig): PaymentGateway {
   switch (config.kind) {
-    case 'stripe':  return createStripeGateway(config.apiKey);
-    case 'sandbox': return createSandboxGateway();
+    case 'stripe':  return new StripeGateway(config.apiKey);
+    case 'sandbox': return new SandboxGateway();
     default:        return assertNever(config);
   }
 }
 ```
 
-The factory is also where **partial application** happens — it is the DI seam:
+**A factory returns an object with a named type, never a bare function.** A use case with
+dependencies is a class:
 
 ```ts
-export function createChargeInvoice(deps: ChargeDeps) {
-  return async (request: ChargeRequest): Promise<ChargeResult> => { ... };
-}
+// No — you cannot see what it returns, and its type is ReturnType<typeof ...>
+export const createChargeInvoice = (deps: ChargeDeps) => async (request: ChargeRequest) => { ... };
 export type ChargeInvoice = ReturnType<typeof createChargeInvoice>;
-```
 
-Exporting the `ReturnType` alias gives consumers a name to depend on without
-depending on the implementation.
+// Yes — the class is its own name and its own type
+export class ChargeInvoice {
+  constructor(private readonly invoices: InvoiceRepository, private readonly gateway: PaymentGateway) {}
+
+  async execute(request: ChargeRequest): Promise<Receipt> { ... }
+}
+```
 
 ---
 
 ## Adapter and Port
 
-The pattern that does not collapse. The port is an interface declared **where it
-is consumed**; the adapter is an object satisfying it, and the only place the
-vendor exists.
+The port is an interface declared **where it is consumed**; the adapter is a class that
+implements it, and the only place the vendor exists.
 
 ```ts
-// application/ports/payment-gateway.ts
+// application/ports/payment_gateway.ts
 export interface PaymentGateway {
-  charge(amount: Money, at: Date): Promise<ChargeResult>;
+  /** @throws PaymentDeclinedError if the bank refuses the payment. */
+  charge(amount: Money, chargedAt: Date): Promise<Receipt>;
 }
 
-// adapters/stripe-gateway.ts — the only module importing 'stripe'
-export function createStripeGateway(apiKey: ApiKey): PaymentGateway {
-  const client = new Stripe(apiKey);
-  return {
-    async charge(amount, at) {
-      const intent = await client.paymentIntents.create(toStripeAmount(amount));
-      return toChargeResult(intent);
-    },
-  };
+// adapters/stripe_gateway.ts — the only module importing 'stripe'
+export class StripeGateway implements PaymentGateway {
+  private readonly stripe: Stripe;
+
+  constructor(apiKey: string) {
+    this.stripe = new Stripe(apiKey);
+  }
+
+  async charge(amount: Money, chargedAt: Date): Promise<Receipt> {
+    const paymentIntent = await this.stripe.paymentIntents.create(toStripePayment(amount, chargedAt));
+    return toReceipt(paymentIntent);
+  }
 }
 ```
 
-- `toStripeAmount` / `toChargeResult` are pure, exported for tests, and are the
-  boundary where the wire shape dies.
+- `toStripePayment` / `toReceipt` are pure functions in the same module. They are the
+  boundary where the wire shape dies. `toReceipt` turns a declined payment of Stripe into a
+  `PaymentDeclinedError`: nobody else knows the error codes of the vendor.
 - Parse untrusted responses with a schema here (zod). An `interface` over
-  `await res.json()` is an assertion, not a check.
+  `await response.json()` is an assertion, not a check.
 - The same shape wraps `fetch`, `localStorage`, `Date`, `crypto`, the filesystem —
-  each behind a one-method port so the domain stays pure.
+  each behind a small port so the domain stays pure.
 
 ---
 
 ## Facade
 
-A module of a few exported functions, or an object returned by one factory:
+A module of a few exported functions, or a class with a few verbs:
 
 ```ts
 // billing/index.ts — the package's public surface
-export type { Invoice, ChargeResult } from './domain/invoice';
-export { createBilling } from './create-billing';
+export type { Invoice, Receipt } from './domain/invoice';
+export { Billing } from './billing';
 ```
 
-`createBilling(deps)` returns `{ chargeInvoice, issueRefund, listOverdue }`, hiding
-six collaborators behind three verbs. Keep the facade's surface small — a facade
-that re-exports everything is a barrel file with ambitions, and it defeats
-tree-shaking.
+`Billing` has `chargeInvoice`, `issueRefund` and `listOverdue`, and hides six collaborators
+behind those three verbs. Keep the facade's surface small — a facade that re-exports
+everything is a barrel file with ambitions, and it defeats tree-shaking.
 
 ---
 
 ## Decorator
 
-A function taking an object of an interface and returning another of the same
-interface. Cross-cutting behaviour without touching the implementation:
+A class that implements an interface and wraps another object with the same interface.
+Cross-cutting behaviour without touching the implementation:
 
 ```ts
-export function withCache(
-  inner: InvoiceRepository,
-  cache: Map<InvoiceId, Invoice>,
-): InvoiceRepository {
-  return {
-    async get(id) {
-      const hit = cache.get(id);
-      if (hit) return hit;
-      const found = await inner.get(id);
-      if (found) cache.set(id, found);
-      return found;
-    },
-    save: inner.save,
-  };
+export class CachedInvoiceRepository implements InvoiceRepository {
+  private readonly invoicesById = new Map<InvoiceId, Invoice>();
+
+  constructor(private readonly source: InvoiceRepository) {}
+
+  async get(invoiceId: InvoiceId): Promise<Invoice | undefined> {
+    const invoice = this.invoicesById.get(invoiceId) ?? (await this.source.get(invoiceId));
+    if (invoice !== undefined) this.invoicesById.set(invoiceId, invoice);
+    return invoice;
+  }
+
+  async save(invoice: Invoice): Promise<void> {
+    await this.source.save(invoice);
+    this.invoicesById.set(invoice.id, invoice);
+  }
 }
 ```
 
-Compose them in the composition root: `withRetry(withLogging(withCache(repo, cache)))`.
+In the composition root, give each layer its own line and name, instead of
+`withRetry(withLogging(withCache(repository)))`:
+
+```ts
+const sqlInvoices = new SqlInvoiceRepository(databasePool);
+const cachedInvoices = new CachedInvoiceRepository(sqlInvoices);
+const invoices = new LoggedInvoiceRepository(cachedInvoices, logger);
+```
+
 Caching, retry, logging, metrics and tracing all belong here rather than inside
 the adapter, which is how the adapter stays about one thing.
 
@@ -222,7 +243,7 @@ Nest/Angular/TypeORM and already committed to it. Legacy decorators need
 
 ## Command
 
-A closure for the simple case; a discriminated union when it is data:
+A command is data, so it is a discriminated union:
 
 ```ts
 export type CartAction =
@@ -230,7 +251,7 @@ export type CartAction =
   | { readonly kind: 'removeLine'; readonly sku: Sku }
   | { readonly kind: 'applyCoupon'; readonly code: CouponCode };
 
-export function reduce(state: CartState, action: CartAction): CartState { ... }
+export function applyCartAction(cart: Cart, action: CartAction): Cart { ... }
 ```
 
 That is Command plus a pure reducer — serialisable, loggable, undoable, and
@@ -242,29 +263,35 @@ this pattern with a runtime attached.
 ## Observer
 
 ```ts
-export type Unsubscribe = () => void;
+export type ChargeListener = (receipt: Receipt) => void;
 
-export function createEmitter<E extends Record<string, unknown>>() {
-  const listeners = new Map<keyof E, Set<(payload: never) => void>>();
+export class ChargeNotifier {
+  private readonly listeners = new Set<ChargeListener>();
 
-  return {
-    on<K extends keyof E>(event: K, listener: (payload: E[K]) => void): Unsubscribe {
-      const set = listeners.get(event) ?? new Set();
-      set.add(listener as (payload: never) => void);
-      listeners.set(event, set);
-      return () => set.delete(listener as (payload: never) => void);
-    },
-    emit<K extends keyof E>(event: K, payload: E[K]): void { ... },
-  };
+  subscribe(listener: ChargeListener): void {
+    this.listeners.add(listener);
+  }
+
+  unsubscribe(listener: ChargeListener): void {
+    this.listeners.delete(listener);
+  }
+
+  notify(receipt: Receipt): void {
+    for (const listener of this.listeners) {
+      listener(receipt);
+    }
+  }
 }
 ```
 
-- The event map generic is what makes it typed: `createEmitter<{ charged: ChargeResult }>()`
-  rejects `emit('chargd', …)` at compile time.
-- **Always return the unsubscribe function** — a subscription without one is a
-  memory leak with a schedule.
+- `subscribe` and `unsubscribe` are `+=` and `-=` of a C# event. Keep the listener in a
+  variable or a field: a new arrow function is a different listener, and it stays subscribed.
+- **One class per event, with the event in its name.** A generic emitter with a typed event
+  map needs casts and mapped types inside. Take one from a library if you need many events.
+- **Each subscription needs its unsubscribe** — without one it is a memory leak with a schedule.
 - Prefer the platform (`EventTarget`, `AbortController`/`AbortSignal` for
-  cancellation) over a bespoke emitter when you are in the browser.
+  cancellation) over your own class when you are in the browser. A framework that asks for a
+  cleanup function (`useEffect`, `$effect`) gets a named one.
 
 ---
 
@@ -281,30 +308,34 @@ export interface InvoiceRepository {
 - Domain-shaped, not table-shaped. `findOverdue(asOf)`, never
   `query(sql, params)`.
 - Returns domain types, never ORM entities or driver rows.
-- `undefined` for "not found" — not `null`, not a thrown error, and never both in
-  the same codebase.
-- An in-memory implementation backed by a `Map` is the test double. It type-checks
+- `undefined` for "not found" — not `null`, not a thrown error. The use case that needs the
+  invoice throws `InvoiceNotFoundError`.
+- An in-memory class backed by a `Map` is the test double. It type-checks
   and refactors, which `vi.mock` does not.
 
 ---
 
 ## Dependency injection and the composition root
 
-No container. Factory functions taking a `deps` object, assembled once:
+No container. Constructors, called once in one place:
 
 ```ts
 // src/main.ts — the only module importing both adapters and use cases
 const config = parseConfig(process.env);
-const clock: Clock = { now: () => new Date() };
-const repository = withCache(createSqlInvoiceRepository(pool), new Map());
-const gateway = createStripeGateway(config.stripeKey);
+const clock = new SystemClock();
+const invoices = new SqlInvoiceRepository(databasePool);
+const gateway = new StripeGateway(config.stripeKey);
 
-const chargeInvoice = createChargeInvoice({ repository, gateway, clock });
+const chargeInvoice = new ChargeInvoice(invoices, gateway, clock);
 
-startServer(createRouter({ chargeInvoice }));
+startServer(createRouter(chargeInvoice));
 ```
 
 - Everything below `main.ts` receives what it needs and constructs nothing global.
+- **More than four collaborators** means that the class does several jobs. Split it before
+  you hide them in a `deps` object.
+- **A route or an event handler calls the method through an arrow**:
+  `(request) => chargeInvoice.execute(request)`. Without it, `this` is lost.
 - If the framework imposes a container (Nest, Angular), use it — but keep the
   domain free of its decorators, so the rules stay portable and unit-testable.
 
@@ -313,8 +344,9 @@ startServer(createRouter({ chargeInvoice }));
 ## MVVM / MVC in the frontend
 
 - **Model** — plain `.ts`: types and pure functions. No framework import.
-- **View model** — a factory returning state plus actions (a hook in React, a
-  `.svelte.ts` module in Svelte, a composable in Vue). Holds no markup.
+- **View model** — state plus named actions, in the form that the framework expects: a hook
+  in React, a class in a `.svelte.ts` module in Svelte, a composable in Vue. Holds no markup.
+  A hook is a closure and that is fine. Keep it small, and call functions of the model from it.
 - **View** — the component. Renders and wires events. No rules, no `fetch`.
 
 A component calling `fetch` directly has fused all three layers and can only be
@@ -325,27 +357,35 @@ model becomes a plain unit test.
 
 ## Error handling as a pattern
 
-A rejected promise carries `unknown`, so exceptions are the least typed control
-flow available. Split the two cases:
+An operation that cannot do its job throws a named error, as in Python:
 
 ```ts
-export type Result<T, E> =
-  | { readonly ok: true; readonly value: T }
-  | { readonly ok: false; readonly error: E };
+/** The refund is larger than what the customer paid. */
+export class RefundTooLargeError extends Error {
+  override readonly name = 'RefundTooLargeError';
+
+  constructor(readonly requested: Money, readonly paid: Money) {
+    super(`Refund of ${requested.cents} cents, but only ${paid.cents} cents were paid`);
+  }
+}
 ```
 
-- **Expected failure** (validation, not-found, declined payment) → `Result` or
-  `T | undefined`. It appears in the signature and the caller cannot forget it.
-- **Unexpected failure** (a bug, an unreachable service) → throw. Catch it at one
-  boundary and log it.
-- Do not build a full `Either` monad with `map`/`chain` unless the project already
-  has fp-ts. A tagged union and a `switch` is the whole benefit at a tenth of the
-  cost.
+- **Failure** (validation, a declined payment, an unreachable service) → throw a subclass of
+  `Error`. Name it in the `@throws` line of the function, because the signature does not show it.
+- **The caller catches only what it can handle**, with `instanceof`, and throws the rest again.
+  One handler at the top of the program or the request logs what is left.
+- **Nothing found** → `T | undefined`. A search without a result is not a failure.
+- **Several normal outcomes** → a union that names them, such as a decision of a rule.
+- **No result object with an `error` field, no `Either`**, unless the project already uses it:
+  a caller that forgets to look at the field continues with a failure.
 
 ---
 
 ## Anti-patterns
 
+- A function that returns a function, or an object of functions over a closure, where a class
+  would have a name, a type and visible fields.
+- `ReturnType<typeof createX>` as the name of a type.
 - A class hierarchy where a discriminated union would be exhaustive-checked.
 - `class XFactory`, `class XManager`, `class XHelper` with no state — those are
   modules.
@@ -356,6 +396,5 @@ export type Result<T, E> =
   tree-shaking.
 - `@decorator` syntax for cross-cutting concerns in a project that is not already
   a decorator framework.
-- An emitter without `unsubscribe`, or a `useEffect`-shaped subscription without
-  cleanup.
+- A subscription without `unsubscribe` or cleanup.
 - `any` at a boundary "for now". It propagates further than you think.

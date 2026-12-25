@@ -26,7 +26,7 @@ Svelte 4 — match it, and note once that migrating would simplify the tests.
 **Logic lives in `.svelte.ts` modules; components render.** That single rule
 decides whether this feature is pleasant or miserable to test:
 
-- A view-model is a plain function or a rune factory — testable with no DOM, in
+- A view-model is a plain function or a rune class — testable with no DOM, in
   microseconds, with case folders and property tests over it.
 - A component test then only has to prove the **wiring**: the right values reach
   the right roles, and the right events fire.
@@ -64,13 +64,13 @@ test them as such, with no rendering.
 need `$effect.root`, and the returned cleanup must be called:
 
 ```ts
-// lateFees.svelte.test.ts  ← the .svelte. in the name is required
-it("recomputes when the as-of date moves", () => {
+// late_fees.svelte.test.ts  ← the .svelte. in the name is required
+it('recomputes when the as-of date moves', () => {
   const cleanup = $effect.root(() => {
-    const store = createLateFeeStore({ invoices, policy, asOf: "2026-03-31" });
+    const store = new LateFeeStore(invoices, policy, '2026-03-31');
     expect(store.summary.rows).toHaveLength(4);
 
-    store.setAsOf("2026-03-01");
+    store.setAsOf('2026-03-01');
     flushSync();                       // ← rule 2
 
     expect(store.summary.rows).toHaveLength(0);
@@ -95,13 +95,13 @@ above. See `skills/human-readable-tests/assets/svelte5/lateFeesViewModel.svelte.
 ## Component tests: assert what a user perceives
 
 ```ts
-it("shows the fee and flags the overdue ones", async () => {
+it('shows the fee and flags the overdue ones', async () => {
   render(LateFeeTable, { props: { invoices, policy, asOf: AS_OF } });
 
-  expect(page.getByRole("row", { name: /INV-1001/ })).toBeInTheDocument();
-  expect(page.getByRole("cell", { name: "$75.00" })).toBeInTheDocument();
-  await page.getByRole("button", { name: "Recalculate" }).click();
-  expect(page.getByRole("status")).toHaveText("4 of 7 invoices accrued late fees");
+  expect(page.getByRole('row', { name: /INV-1001/ })).toBeInTheDocument();
+  expect(page.getByRole('cell', { name: '$75.00' })).toBeInTheDocument();
+  await page.getByRole('button', { name: 'Recalculate' }).click();
+  expect(page.getByRole('status')).toHaveText('4 of 7 invoices accrued late fees');
 });
 ```
 
@@ -223,8 +223,8 @@ npm run debug:test                            # vitest --inspect-brk --no-file-p
 - **`await tick()` vs `flushSync()`** — `tick()` awaits the microtask, `flushSync`
   runs effects synchronously; in tests the latter is usually what you want.
 - **Testing a store singleton** created at module scope leaks state between tests.
-  Export a factory (`createLateFeeStore`) instead — the same dependency-injection
-  rule as everywhere else in this bundle.
+  Export the class (`LateFeeStore`) instead, and construct it in each test — the same
+  dependency-injection rule as everywhere else in this bundle.
 - **SvelteKit `load` functions** are plain functions: call them with a fake
   `event`, do not render a route to test them.
 

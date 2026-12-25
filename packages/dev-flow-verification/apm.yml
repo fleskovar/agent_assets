@@ -1,5 +1,5 @@
 name: dev-flow-verification
-version: 3.0.0
+version: 3.1.0
 description: >-
   Prove a change in the running application: a project skill that drives your app, a
   feature map that says how to reach and check each feature, and an always-on

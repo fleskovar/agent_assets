@@ -38,7 +38,7 @@ Stop at the first rung that holds:
 3. **Stdlib does it?** Use it.
 4. **Native platform feature covers it?** `<input type="date">` over a picker lib, CSS over JS, DB constraint over app code.
 5. **Already-installed dependency solves it?** Use it. Never add a new one for what a few lines can do.
-6. **Can it be one line?** One line.
+6. **Can it be one line that is easy to read?** One line. It means simple, not compressed: see *One line* below.
 7. **Only then:** the minimum code that works.
 
 The ladder is a reflex, not a research project — but it runs *after* you
@@ -52,6 +52,27 @@ edit, grep every caller of the function you're about to touch. The lazy fix IS
 the root-cause fix: one guard in the shared function is a smaller diff than a
 guard in every caller — and patching only the path the ticket names leaves
 every sibling caller still broken. Fix it once, where all callers route through.
+
+## One line
+
+One line is the goal when the reader gets it on the first read. When they must
+decode it, a few named steps are the lazy version: you read code more often
+than you write it. The same goes for a line longer than the project's limit.
+
+```python
+# ✅ One line, one idea
+total_cents = sum(line.price_cents * line.quantity for line in order.lines)
+
+# ❌ One line, four ideas
+best = sorted([c for c in customers if c.is_active], key=lambda c: sum(o.total for o in orders if o.customer_id == c.id), reverse=True)[:3]
+
+# ✅ The same, in lines that each say one thing
+active_customers = [customer for customer in customers if customer.is_active]
+biggest_first = sorted(active_customers, key=total_spent, reverse=True)
+best_customers = biggest_first[:3]
+```
+
+Count ideas, not characters. Never shorten a name to make a line fit.
 
 ## Rules
 

@@ -35,6 +35,10 @@ NFR-001 Speed      ◄───────────────────�
 In a user story, `- **Scenario:** FR-001.1: <title>` also counts. If two documents contain the
 same ID, the first one after `--docs` has the text that counts. Put the PRD first.
 
+**A change spec** (a small document for a change to a released feature) keeps the IDs of the original.
+Give both files, the change spec first, because its text is the newer one:
+`--docs docs/change-late-fees.md docs/prd.md`.
+
 If the requirements are on a board, use the same format in the issue text. Export the text to a
 file for the check, for example `gh issue view 12 --json body --jq .body > spec.md`. The issue
 refers to its tests through the ID and not through a file path, because paths change. If the
@@ -59,6 +63,7 @@ spec from `/to-spec` can be the TPRD, if that skill is installed (package `dev-f
 | pytest | `@pytest.mark.req("NFR-001")` |
 | xUnit, NUnit | `[Trait("Category", "NFR-001")]`, `[Category("NFR-001")]` |
 | Vitest, Playwright | In the title: `it("rejects an expired card [FR-004.2]")` |
+| Other test code | A comment that starts with the ID, directly above the test: `# FR-001.2` |
 | Case folder | A line in its README: `**Requirement:** FR-001.2` |
 
 Put the ID on each test, not on the class. One requirement can have many tests. One test

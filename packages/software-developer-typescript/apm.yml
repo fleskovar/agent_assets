@@ -1,5 +1,5 @@
 name: software-developer-typescript
-version: 3.0.0
+version: 3.1.0
 description: >-
   TypeScript and JavaScript guides: clean code, design patterns and testing with
   Vitest, fast-check and MSW.

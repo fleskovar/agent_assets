@@ -1,0 +1,3 @@
+/agent-assets:to-spec We talked about this and agreed: customers can save a filter of the orders page under a name, open it again, and delete it. A name is unique for each customer, with 1 to 40 characters. A customer never sees the filters of another customer. At most 20 filters for each customer. Opening the list takes less than 200 ms. Sharing filters is a good idea, but for later. Test at the functions of shop.py: agreed. I cannot answer questions, so publish the spec directly.
+=====
+/agent-assets:to-tickets Break that spec into tickets. I approve the breakdown that you recommend: publish it without a quiz.
