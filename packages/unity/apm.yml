@@ -1,0 +1,20 @@
+name: unity
+version: 3.2.0
+description: >-
+  Unity's official agent plugin, repackaged for APM: one skill, using-unity, with 38 guides for Unity 6,
+  from UI, physics and multiplayer to in-app purchases and performance. Also registers the MCP server
+  of the Unity CLI.
+author: Unity Technologies
+license: LicenseRef-Unity-Companion-License
+# Copied from https://github.com/Unity-Technologies/unity-agent-plugin at commit
+# c2eab5cfcc8a55234e43e3d7935742c1e4032710 (0.1.12-beta). README.md lists each local change.
+includes: auto
+dependencies:
+  mcp:
+    # Not in the upstream plugin. It is the server that "unity mcp configure" registers.
+    # It needs the Unity CLI on the PATH.
+    - name: unity
+      registry: false
+      transport: stdio
+      command: unity
+      args: [mcp, --tool-groups]

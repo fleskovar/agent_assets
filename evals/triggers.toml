@@ -159,3 +159,7 @@ prompt = "Run the tests of our Unity project on GitHub for every push."
 [unity-library]
 expect = ["unity-tools-and-libraries"]
 prompt = "Should I add Reflex to my Unity project for dependency injection?"
+
+[unity-official]
+expect = ["using-unity"]
+prompt = "My Unity materials turned pink after I switched the project from the Built-in Render Pipeline to URP. Fix them."

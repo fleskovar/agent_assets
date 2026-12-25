@@ -1,5 +1,5 @@
 name: agent-assets
-version: 3.1.0
+version: 3.2.0
 description: Skills, agents and instructions for software development and product management.
 author: fleskovar
 license: MIT
@@ -45,6 +45,10 @@ marketplace:
       source: ./packages/game-development-unity
       category: development
       tags: [unity, games, csharp, asmdef, ci]
+    - name: unity
+      source: ./packages/unity
+      category: development
+      tags: [unity, games, mcp, ui, multiplayer, monetization, urp]
     - name: product-management
       source: ./packages/product-management
       category: product-management

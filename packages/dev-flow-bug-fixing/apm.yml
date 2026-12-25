@@ -1,5 +1,5 @@
 name: dev-flow-bug-fixing
-version: 3.1.0
+version: 3.2.0
 description: >-
   One workflow for defects: log the bug on the project board, reproduce it, prove the
   root cause, write a failing test, then fix. Also installs dev-flow-testing.

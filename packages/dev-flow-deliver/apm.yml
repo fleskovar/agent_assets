@@ -1,5 +1,5 @@
 name: dev-flow-deliver
-version: 3.1.0
+version: 3.2.0
 description: >-
   From ticket to release: implementation, code review for defects, standards and spec,
   pull request text, quality limits, safe migrations, observability, accessibility,

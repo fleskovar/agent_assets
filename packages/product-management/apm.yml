@@ -1,5 +1,5 @@
 name: product-management
-version: 3.1.0
+version: 3.2.0
 description: >-
   Common part of the product-management packages: the facilitation protocol that the
   interactive skills share. Also installs technical-writing.

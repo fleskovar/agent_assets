@@ -29,7 +29,7 @@ one base package and some add-on packages. Install the base and the add-ons that
 Three `dev-flow` packages also work without their base: `dev-flow-testing`,
 `dev-flow-bug-fixing` and `dev-flow-verification`. The first two are also part of
 `software-developer`, so that there is one method for tests and one for bugs.
-`technical-writing` and `apm-authoring` are independent.
+`technical-writing`, `apm-authoring` and `unity` are independent.
 
 The `README.md` in the folder of each package lists its skills, agents and requirements.
 
@@ -43,6 +43,7 @@ The `README.md` in the folder of each package lists its skills, agents and requi
 | `software-developer-svelte5` | The same three guides for Svelte 5. Also installs `software-developer-typescript` |
 | `game-development` | Games with replays, undo, saves or multiplayer, for any engine: rules as a simulation, gameplay systems, behaviour, and the way from prototype to production. Also installs `software-developer-csharp` |
 | `game-development-unity` | Unity 6: scene shell, config files, presentation, tests and CI, and when to use which library. Also installs `game-development` |
+| `unity` | Unity's official agent plugin: 38 guides for Unity 6, an always-on instruction, and the MCP server of the Unity CLI. **Unity Companion License, not MIT** |
 | `product-management` | **Base.** workshop-facilitation. Also installs `technical-writing` |
 | `product-management-artifacts` | Discovery, problem framing, PRDs, user stories, story maps, strategy and roadmaps |
 | `dev-flow` | **Base.** Grilling interview, domain modeling, deep-module vocabulary, issue-tracker setup, handoff and wait-what |
@@ -72,7 +73,8 @@ apm install software-developer@agent-assets software-developer-python@agent-asse
 
 Use `--target claude,copilot` for more than one harness.
 
-Three packages have an always-on instruction. `software-developer`: ponytail.
+Four packages have an always-on instruction. `software-developer`: ponytail.
+`unity`: load the `using-unity` skill first for Unity work.
 `technical-writing`: use the asd-ste100 skill for all technical English. `software-developer`
 and `product-management` also install that one. `dev-flow-verification`: verify each change in
 the running application, and the order of the process. In a project that has only the `claude` target, `apm install` puts them in `.claude/rules/` and
@@ -156,6 +158,9 @@ Found in the tests of 3.1.0 on 25 December 2026, with Claude Code 2.1.302 and `c
 - [ ] **`implement` after its last correction:** it passed one time only. Run its flow again.
 - [ ] **`trace.py` after its last correction:** only the free tests ran, and not the flows that use it.
 - [ ] **3.1.0 from GitHub:** install it by name after the push. Only 3.0.0 was tested in this way.
+- [ ] **`unity`:** installed in test projects only. No agent did a Unity job with it, and the MCP server did not run,
+      because the Unity CLI was not installed. Test it together with `game-development-unity`: the instruction of
+      `unity` can make the agent start `using-unity` where the skills of that package fit better.
 - [ ] **Too many starts:** only 6 small requests test that no skill starts. Add more.
 - [ ] **Value of the skills:** compare the flows with an agent that has no skills.
 - [ ] **Large projects and other models:** all flows use small projects and one model.
@@ -227,6 +232,10 @@ The asd-ste100 skill comes from
 [asd-ste100-skill](https://github.com/danyuchn/asd-ste100-skill) by Dustin Yuchen Teng (MIT).
 Its `SKILL.md` names the upstream commit that this copy starts from. Compare with that commit
 before you take new upstream changes.
+
+The `unity` package is a copy of [unity-agent-plugin](https://github.com/Unity-Technologies/unity-agent-plugin)
+by Unity Technologies, at commit `c2eab5cfcc8a55234e43e3d7935742c1e4032710`. The Unity Companion License applies to it,
+and not the MIT license of this repository. Its [README](packages/unity/README.md) lists the local changes.
 
 The dev-flow skills come from [skills](https://github.com/mattpocock/skills) by Matt Pocock
 (MIT). The copies start from commit `688f28b1fffc493a91d0d92f4a41ec1a8a853194`.
