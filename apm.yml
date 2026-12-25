@@ -1,5 +1,5 @@
 name: agent-assets
-version: 2.0.0
+version: 3.0.0
 description: Skills, agents and instructions for software development and product management.
 author: fleskovar
 license: MIT
@@ -16,7 +16,7 @@ marketplace:
     - name: software-developer
       source: ./packages/software-developer
       category: development
-      tags: [clean-code, testing, tdd, bug-fixing]
+      tags: [clean-code, ponytail, testing, bug-fixing]
     - name: software-developer-csharp
       source: ./packages/software-developer-csharp
       category: development
@@ -40,11 +40,39 @@ marketplace:
     - name: product-management
       source: ./packages/product-management
       category: product-management
-      tags: [writing, facilitation]
+      tags: [facilitation, workshops]
     - name: product-management-artifacts
       source: ./packages/product-management-artifacts
       category: product-management
       tags: [discovery, problem-framing, prd, user-stories, roadmap]
+    - name: dev-flow
+      source: ./packages/dev-flow
+      category: productivity
+      tags: [grilling, domain-modeling, glossary, adr, issue-tracker]
+    - name: dev-flow-plan
+      source: ./packages/dev-flow-plan
+      category: development
+      tags: [requirements, planning, spec, tickets, triage]
+    - name: dev-flow-deliver
+      source: ./packages/dev-flow-deliver
+      category: development
+      tags: [implementation, code-review, pull-request, architecture]
+    - name: dev-flow-testing
+      source: ./packages/dev-flow-testing
+      category: development
+      tags: [testing, tdd, bdd, gherkin, traceability]
+    - name: dev-flow-bug-fixing
+      source: ./packages/dev-flow-bug-fixing
+      category: development
+      tags: [debugging, bug-fixing, root-cause-analysis, troubleshooting, performance]
+    - name: dev-flow-verification
+      source: ./packages/dev-flow-verification
+      category: development
+      tags: [verification, feature-map, end-to-end, evidence, formal-verification]
+    - name: technical-writing
+      source: ./packages/technical-writing
+      category: productivity
+      tags: [writing, documentation, ste100, linter]
     - name: apm-authoring
       source: ./packages/apm-authoring
       category: development

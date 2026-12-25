@@ -1,0 +1,3 @@
+# Codex: only the user can start this skill, as in SKILL.md.
+policy:
+  allow_implicit_invocation: false

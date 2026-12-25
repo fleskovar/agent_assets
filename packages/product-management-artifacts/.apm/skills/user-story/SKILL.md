@@ -44,7 +44,7 @@ A user story combines:
 - **so that** [desired outcome]
 
 **Acceptance Criteria (Gherkin format):**
-- **Scenario:** [Brief description of the scenario]
+- **Scenario:** FR-001.1: [Brief description of the scenario]
 - **Given:** [Initial context or preconditions]
 - **and Given:** [Additional preconditions]
 - **When:** [Event that triggers the action]
@@ -106,7 +106,7 @@ Use `template.md` for the full fill-in structure.
 Fill in the template:
 
 ```markdown
-### User Story [ID]:
+### FR-[001]: [Short title]
 
 - **Summary:** [Brief, memorable title focused on value to the user]
 
@@ -134,7 +134,7 @@ Fill in the template:
 ```markdown
 #### Acceptance Criteria:
 
-- **Scenario:** [Brief, human-readable scenario describing value]
+- **Scenario:** FR-[001].1: [Brief, human-readable scenario describing value]
 - **Given:** [Initial context or precondition]
 - **and Given:** [Additional context or preconditions]
 - **and Given:** [Additional context as needed]
@@ -187,7 +187,7 @@ See `examples/sample.md` for full examples (good, bad, and split-needed stories)
 Mini example excerpt:
 
 ```markdown
-### User Story 042:
+### FR-042: Google login
 
 - **Summary:** Enable Google login for trial users to reduce signup friction
 
@@ -197,7 +197,7 @@ Mini example excerpt:
 - **so that** I can access the app without creating and remembering a new password
 
 #### Acceptance Criteria:
-- **Scenario:** First-time trial user logs in via Google OAuth
+- **Scenario:** FR-042.1: First-time trial user logs in via Google OAuth
 - **Given:** I am on the login page
 - **and Given:** I have a login account
 - **When:** I click the "Sign in with Google" button and authorize the app

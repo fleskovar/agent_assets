@@ -1,0 +1,9 @@
+name: technical-writing
+version: 3.0.0
+description: >-
+  Write and rewrite technical English as ASD-STE100 Simplified Technical English, for
+  readers and agents that cannot ask questions. Includes a linter for the
+  structural rules (Python 3, no dependencies) and an always-on instruction that
+  tells the agent to use the skill.
+author: fleskovar
+includes: auto

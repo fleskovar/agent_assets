@@ -1,9 +1,12 @@
 name: product-management
-version: 2.0.0
+version: 3.0.0
 description: >-
-  Common part of the product-management packages: simple-english writing and the
-  facilitation protocol that the interactive skills share.
+  Common part of the product-management packages: the facilitation protocol that the
+  interactive skills share. Also installs technical-writing.
 author: deanpeters
 # Keep only skills that cite no add-on skill here. Everything else belongs in
 # product-management-artifacts.
 includes: auto
+dependencies:
+  apm:
+    - ../technical-writing

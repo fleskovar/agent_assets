@@ -1,0 +1,13 @@
+name: dev-flow-verification
+version: 3.0.0
+description: >-
+  Prove a change in the running application: a project skill that drives your app, a
+  feature map that says how to reach and check each feature, and an always-on
+  instruction that puts verification at the correct point of the process. Works alone.
+author: fleskovar, Lauren Tan
+license: MIT
+# Adapted from https://github.com/backnotprop/pstack at commit
+# 8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7
+# This package has no dependencies, so that it can go with any other package. Other packages
+# name its skills only with "if installed".
+includes: auto

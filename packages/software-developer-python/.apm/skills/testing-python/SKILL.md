@@ -32,6 +32,7 @@ Python 3.11+, pytest 8+.
 | Property-based | **hypothesis** | `hypothesis[numpy,pandas]` for array code |
 | Snapshots | **syrupy** | For text/JSON blobs that are genuinely unreadable as literals — prefer a case folder |
 | HTTP fakes | **respx** (httpx) / **responses** (requests) | At the adapter's own test only |
+| Gherkin scenarios | **pytest-bdd** | Only if people who do not write code read them. See `skills/behavior-driven-development/references/python.md` |
 | Real dependencies | **testcontainers** | Postgres, Redis, S3 (via localstack/minio) |
 | API contract | **schemathesis** | Drives an OpenAPI/GraphQL spec against the running service |
 | Coverage | **pytest-cov** (`--cov-branch`) | A diagnostic, never a target |

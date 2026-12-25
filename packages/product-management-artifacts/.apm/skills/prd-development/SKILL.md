@@ -421,31 +421,33 @@ We believe that adding a guided onboarding checklist for non-technical users wil
 
 ### User Stories
 
-**Story 1: Display onboarding checklist on first login**
+#### FR-001: Display onboarding checklist on first login
 As a new user, I want to see a guided checklist when I first log in, so I know what to do first.
 
 **Acceptance Criteria:**
-- [ ] When user logs in for the first time, modal appears with checklist
-- [ ] Checklist shows 3 steps: "Create project," "Invite teammate," "Complete task"
-- [ ] Modal is dismissible (close button)
-- [ ] If dismissed, checklist doesn't reappear (user preference saved)
+- [ ] FR-001.1: When user logs in for the first time, modal appears with checklist
+- [ ] FR-001.2: Checklist shows 3 steps: "Create project," "Invite teammate," "Complete task"
+- [ ] FR-001.3: Modal is dismissible (close button)
+- [ ] FR-001.4: If dismissed, checklist doesn't reappear (user preference saved)
 
-**Story 2: Track checklist progress**
+#### FR-002: Track checklist progress
 As a new user, I want to see my progress as I complete checklist steps, so I feel a sense of accomplishment.
 
 **Acceptance Criteria:**
-- [ ] When user completes step 1, checkmark appears next to "Create project"
-- [ ] Progress bar updates (1/3 → 2/3 → 3/3)
-- [ ] Checklist persists across sessions (if user logs out and back in)
+- [ ] FR-002.1: When user completes step 1, checkmark appears next to "Create project"
+- [ ] FR-002.2: Progress bar updates (1/3 → 2/3 → 3/3)
+- [ ] FR-002.3: Checklist persists across sessions (if user logs out and back in)
 
-**Story 3: Celebrate checklist completion**
+#### FR-003: Celebrate checklist completion
 As a new user, I want to receive positive feedback when I complete the checklist, so I feel confident using the product.
 
 **Acceptance Criteria:**
-- [ ] When user completes all 3 steps, celebration modal appears
-- [ ] Message: "You're all set! Here's what to do next: [suggested next actions]"
-- [ ] Confetti animation (optional, nice-to-have)
+- [ ] FR-003.1: When user completes all 3 steps, celebration modal appears
+- [ ] FR-003.2: Message: "You're all set! Here's what to do next: [suggested next actions]"
+- [ ] FR-003.3: Confetti animation (optional, nice-to-have)
 ```
+
+Give each story and each criterion a permanent ID, as above. Never renumber an ID or use it again. Each test carries the ID that it proves, so the team can show that every feature has a passing test. If the `behavior-driven-development` skill is installed, it checks these links.
 
 **4. Document Constraints & Edge Cases**
 - **Technical constraints:** Platform limitations, browser support, etc.

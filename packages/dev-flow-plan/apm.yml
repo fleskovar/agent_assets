@@ -1,0 +1,16 @@
+name: dev-flow-plan
+version: 3.0.0
+description: >-
+  From idea to agent-ready tickets: requirements interviews, research, prototypes,
+  specs, tickets with blocking edges, and issue triage. Also installs dev-flow.
+  Skills by Matt Pocock.
+author: Matt Pocock
+license: MIT
+# Copied from https://github.com/mattpocock/skills at commit
+# 688f28b1fffc493a91d0d92f4a41ec1a8a853194
+# Keep triage with to-spec and to-tickets: the dev-flow setup skill creates the labels
+# that they apply only when triage is installed.
+includes: auto
+dependencies:
+  apm:
+    - ../dev-flow

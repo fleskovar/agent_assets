@@ -481,60 +481,20 @@ manufacture a commit block for it.
 ## Tests: additive only
 
 **Write new tests for everything you add or change. Never edit an existing test to
-make your change pass.** That rule has no convenience exception, because a passing
-test is the only evidence in the repo that yesterday's behaviour still holds, and
-editing it destroys the evidence and the failure in one move.
+make your change pass.** If an existing test fails, your change is wrong, or the
+requirement changed. The second is a product decision: stop and ask, and name the
+test and what it asserts. You can add cases, and you can rename a symbol.
 
-When an existing test fails after your change, there are exactly two cases:
-
-1. **Your change is wrong.** Overwhelmingly the common one. Fix the code.
-2. **The requirement genuinely changed**, and the old behaviour is no longer
-   wanted. That is a product decision, not yours. **Stop and ask**, naming the
-   test, quoting what it asserts, and stating what the new behaviour would be. Do
-   not decide it silently.
-
-The only edits to an existing test file that need no permission are **adding new
-test cases** and **mechanical renames** when you renamed a symbol — never touching
-an assertion, an expected value or a case's inputs.
-
-What new tests look like:
-
-- One behaviour per test; arrange / act / assert, visibly separated.
-- Named for the behaviour: `refund_over_original_amount_is_rejected`, not
-  `refund_test_2`.
-- Test the public contract, not private methods. If a private thing is hard to
-  reach, it wants to be a function in its own module — with its own tests.
-- Real objects over mocks. The pure core needs none; mock only at the ports you
-  defined, and never mock a type you do not own.
-- Cover the edges you can name: empty, single, boundary, duplicate, failure. A test
-  suite of happy paths is decoration. Pin a boundary from **both** sides — one row
-  at the limit cannot distinguish `<=` from `<`.
-- A bug fix starts with a test that reproduces the bug and fails.
-
-**Run the tests and report what you actually saw.** Paste the real output. A test
-result you did not observe is the one unrecoverable mistake, because everything
-after it is built on a claim.
-
-**Every feature also carries a readable subset.** Two to five *human-readable case
-folders* — `inputs/`, `outputs/`, `README.md` — that a developer can solve with a
-calculator and that document the module for whoever meets it next. They are the
-reason the rules above about injected clocks, explicit arguments and returned
-results exist: a unit you cannot hand a folder of input files is a unit with
-hidden inputs. See `skills/human-readable-tests/SKILL.md`.
-
-Where to go for more:
+Load the `test-driven-development` skill before you write code. It has the loop, the
+rules for a good test and the layers. These skills cover the rest:
 
 | Task | Skill |
 | --- | --- |
-| Planning a feature's suite, or its test user stories | `skills/test-driven-development/SKILL.md` |
-| Building the readable case folders | `skills/human-readable-tests/SKILL.md` |
-| Sampling the input space: properties, fuzzing, mutation | `skills/automatic-test-generation/SKILL.md` |
-| Working a reported bug | `skills/bug-fix-workflow/SKILL.md` |
+| Readable case folders that document a feature | `human-readable-tests` |
+| Properties, fuzzing, mutation | `automatic-test-generation` |
+| A reported bug, or a bug that you find | `bug-fix-workflow` |
 
-**Leave the project runnable and debuggable.** One command runs the suite
-(`make test`), and one gesture debugs a single test or a single case. Stepping
-through a small test with known inputs is how developers learn a codebase — if
-that takes more than a minute to set up, fix it before writing more tests.
+**Run the tests and paste the real output.** Do not report a run that you did not see.
 
 ## How to work
 

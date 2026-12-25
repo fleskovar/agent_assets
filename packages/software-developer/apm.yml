@@ -1,8 +1,12 @@
 name: software-developer
-version: 2.0.0
+version: 3.0.0
 description: >-
-  Common part of the software-developer packages: craft agents, test-driven
-  development, human-readable tests, the defect loop, ponytail and
-  simple-english.
+  Common part of the software-developer packages: the clean-code agent and the ponytail
+  rules. Also installs dev-flow-testing, dev-flow-bug-fixing and technical-writing.
 author: FL
 includes: auto
+dependencies:
+  apm:
+    - ../dev-flow-testing
+    - ../dev-flow-bug-fixing
+    - ../technical-writing

@@ -1,0 +1,14 @@
+name: dev-flow-bug-fixing
+version: 3.0.0
+description: >-
+  One workflow for defects: log the bug on the project board, reproduce it, prove the
+  root cause, write a failing test, then fix. Also installs dev-flow-testing.
+author: fleskovar, Matt Pocock
+license: MIT
+# bug-fix-workflow merges our skill with the "diagnosing-bugs" skill of
+# https://github.com/mattpocock/skills at commit
+# 688f28b1fffc493a91d0d92f4a41ec1a8a853194
+includes: auto
+dependencies:
+  apm:
+    - ../dev-flow-testing

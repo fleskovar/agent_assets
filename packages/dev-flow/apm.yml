@@ -1,0 +1,13 @@
+name: dev-flow
+version: 3.0.0
+description: >-
+  Common part of the dev-flow packages: the grilling interview, domain modeling, the
+  deep-module design vocabulary, issue-tracker setup, and session handoff.
+  Skills by Matt Pocock.
+author: Matt Pocock
+license: MIT
+# Copied from https://github.com/mattpocock/skills at commit
+# 688f28b1fffc493a91d0d92f4a41ec1a8a853194
+# Put a skill here only if it is not specific to one stage. codebase-design is an exception:
+# only dev-flow-deliver calls it, but dev-flow-plan uses the same vocabulary.
+includes: auto

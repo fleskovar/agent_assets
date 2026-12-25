@@ -31,6 +31,7 @@ Assumes .NET 8/9. The Unity section at the end covers what differs there.
 | Property-based | **CsCheck** (fast, excellent shrinking) or **FsCheck.Xunit** | CsCheck also does concurrency testing |
 | Approvals | **Verify** (`Verify.Xunit`) | For large text/JSON outputs; prefer a case folder when a human could read it |
 | HTTP fakes | a `DelegatingHandler` stub, or **WireMock.Net** | Keeps `HttpClient` real |
+| Gherkin scenarios | **Reqnroll** (not SpecFlow, which has ended) | Only if people who do not write code read them. See `skills/behavior-driven-development/references/csharp.md` |
 | Real dependencies | **Testcontainers** (`Testcontainers.PostgreSql`) | Container per collection, transaction per test |
 | Web integration | `WebApplicationFactory<TProgram>` | The real pipeline, in-process, no ports |
 | Coverage | **coverlet** (`--collect:"XPlat Code Coverage"`) + ReportGenerator | Diagnostic, not target |

@@ -1,0 +1,13 @@
+name: dev-flow-testing
+version: 3.0.0
+description: >-
+  One method for tests: test-driven and behavior-driven development, human-readable
+  case folders, generated tests, and Gherkin scenarios that link to PRD requirements.
+  Works alone. Other packages install it automatically.
+author: fleskovar, Matt Pocock
+license: MIT
+# test-driven-development merges our skill with the "tdd" skill of
+# https://github.com/mattpocock/skills at commit
+# 688f28b1fffc493a91d0d92f4a41ec1a8a853194
+# This package has no dependencies, so that both families can use it. Keep it that way.
+includes: auto

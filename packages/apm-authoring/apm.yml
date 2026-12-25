@@ -1,5 +1,5 @@
 name: apm-authoring
-version: 2.0.0
+version: 3.0.0
 description: >-
   How to write APM packages and how to keep an APM marketplace up to date: package
   layout, manifests, always-on instructions, MCP servers, local tests, catalog

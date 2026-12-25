@@ -1,0 +1,16 @@
+name: dev-flow-deliver
+version: 3.0.0
+description: >-
+  From ticket to pull request: implementation, two-axis code review, pull request text,
+  architecture upkeep and retrospectives. Also installs dev-flow and
+  dev-flow-testing. Skills by Matt Pocock.
+author: Matt Pocock
+license: MIT
+# Copied from https://github.com/mattpocock/skills at commit
+# 688f28b1fffc493a91d0d92f4a41ec1a8a853194
+# README.md lists the local changes.
+includes: auto
+dependencies:
+  apm:
+    - ../dev-flow
+    - ../dev-flow-testing

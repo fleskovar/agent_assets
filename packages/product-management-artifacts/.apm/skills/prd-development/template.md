@@ -456,39 +456,42 @@
 
 ### User Stories
 
-**Story 1: [Short title]**
+> **Requirement IDs:** give each story an ID (`FR-001`) and each criterion an ID (`FR-001.1`). An ID is permanent: never renumber it or use it again. Each test carries the ID that it proves, so the team can show that every feature has a passing test. If the `behavior-driven-development` skill is installed, it checks these links.
+
+#### FR-001: [Short title]
 
 As a [persona], I want [capability], so that [outcome].
 
 **Acceptance Criteria:**
 
-- [ ] [Testable criterion *(e.g., when user logs in for the first time, modal appears with checklist)*]
-- [ ] [Testable criterion *(e.g., checklist shows 3 steps: "Create project," "Invite teammate," "Complete task")*]
-- [ ] [Testable criterion *(e.g., modal is dismissible via close button)*]
-- [ ] [Testable criterion *(e.g., if dismissed, checklist does not reappear — user preference saved)*]
+- [ ] FR-001.1: [Testable criterion *(e.g., when user logs in for the first time, modal appears with checklist)*]
+- [ ] FR-001.2: [Testable criterion *(e.g., checklist shows 3 steps: "Create project," "Invite teammate," "Complete task")*]
+- [ ] FR-001.3: [Testable criterion *(e.g., modal is dismissible via close button)*]
+- [ ] FR-001.4: [Testable criterion *(e.g., if dismissed, checklist does not reappear — user preference saved)*]
 
-**Story 2: [Short title]**
-
-As a [persona], I want [capability], so that [outcome].
-
-**Acceptance Criteria:**
-
-- [ ] [Testable criterion]
-- [ ] [Testable criterion]
-- [ ] [Testable criterion]
-
-**Story 3: [Short title]**
+#### FR-002: [Short title]
 
 As a [persona], I want [capability], so that [outcome].
 
 **Acceptance Criteria:**
 
-- [ ] [Testable criterion]
-- [ ] [Testable criterion]
-- [ ] [Testable criterion]
+- [ ] FR-002.1: [Testable criterion]
+- [ ] FR-002.2: [Testable criterion]
+- [ ] FR-002.3: [Testable criterion]
+
+#### FR-003: [Short title]
+
+As a [persona], I want [capability], so that [outcome].
+
+**Acceptance Criteria:**
+
+- [ ] FR-003.1: [Testable criterion]
+- [ ] FR-003.2: [Testable criterion]
+- [ ] FR-003.3: [Testable criterion]
 
 ### Constraints & Edge Cases
 
+- NFR-001: [A quality with a number *(e.g., the checklist appears in less than 1 s on a mid-range phone)*]
 - **Technical constraints**: [Platform limitations, browser support, performance requirements *(e.g., must work on mobile web; checklist state must persist across sessions)*]
 - **Edge cases**: [Boundary conditions and unexpected behaviour *(e.g., what if user completes steps out of order? What if user skips optional steps?)*]
 
