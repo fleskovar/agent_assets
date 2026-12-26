@@ -4,7 +4,7 @@ description: When to use the skills of the squad
 
 # Work in the squad
 
-The members of the squad are people and agents on a light-plan board (`lpm`). A file `.agent_sessions/squads/<name>.squad.yml` defines the agents. The assignee of a ticket, a role or one agent, decides which model does the work.
+The members of the squad are people and agents on a light-plan board (`lpm`). A file `.asm/squads/<name>.squad.yml` defines the agents. The assignee of a ticket, a role or one agent, decides which model does the work.
 
 | Situation | Do this |
 | --- | --- |

@@ -23,13 +23,13 @@ apm install agent-orchestrator@agent-assets --target claude
 Then ask your agent: "Set up the squad". It runs the first command below, and explains the files that you can change. You run the second command in a terminal:
 
 ```bash
-agent squad new shop developer+python developer+typescript   # writes the squad file, and adds the members to the board
-agent squad up shop                                          # starts each agent in its own worktree
+asm squad new shop developer+python developer+typescript   # writes the squad file, and adds the members to the board
+asm squad up shop                                          # starts each agent in its own worktree
 ```
 
-The package contains no session types and no squad file. `agent squad new` creates them. The session types of the supervisor and of the Senior Developer install the package themselves.
+The package contains no session types and no squad file. `asm squad new` creates them. The session types of the supervisor and of the Senior Developer install the package themselves.
 
-You need the `agent` command (`agent-sessions`) with the commands `agent squad`, and `lpm`, `gh` and `claude`.
+You need the `asm` command (`agentic-session-manager`) with the commands `asm squad`, and `lpm`, `gh` and `claude`.
 
 ## Skills
 
@@ -41,11 +41,11 @@ You need the `agent` command (`agent-sessions`) with the commands `agent squad`,
 
 ## Always-on instruction
 
-`agent-orchestrator` tells the agent when to use each skill, and how to answer a developer that asked for help. For a target other than `claude`, run `apm compile` after the installation. The `agent` command does this itself.
+`agent-orchestrator` tells the agent when to use each skill, and how to answer a developer that asked for help. For a target other than `claude`, run `apm compile` after the installation. The `asm` command does this itself.
 
 ## Limits
 
 - Tested with a scripted model and a stand-in for GitHub. No real model did a ticket yet.
-- The rules of assignment are a start. Compare them with the results of `agent stats` and with the corrections that the supervisor requests.
+- The rules of assignment are a start. Compare them with the results of `asm stats` and with the corrections that the supervisor requests.
 
 The [main README](../../README.md) has the setup, the other packages and the known issues.
