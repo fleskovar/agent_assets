@@ -2,15 +2,15 @@
 
 Runs a squad of coding agents on a [light-plan](https://www.npmjs.com/package/light-plan) board. Each ticket goes to the cheapest model that can do it well.
 
-| Role | Model | Account | Work |
+| Member | Model | Account | Work |
 | --- | --- | --- | --- |
 | A person | - | - | Decisions, access, and the review of each epic |
 | Supervisor | Claude Fable 5.2 | Anthropic API key | Plans and assigns the work, and reviews each feature |
 | Senior Developer | Claude Opus 5.6, effort `high` | Claude subscription | Debugging, performance and critical components |
-| Developer | DeepSeek V4.1 Flash 1214, effort `max` | OpenCode | All other code |
+| Developers, one for each language | DeepSeek V4.1 Flash 1214, effort `max` | OpenCode | All other code |
 | Sub-agent `explore` | Muse Ember 1.1, effort `max` | OpenCode | Finds code for each of the agents. It is not on the board |
 
-An agent that cannot continue asks the next role: Developer, Senior Developer, Supervisor, person.
+An agent that cannot continue asks the next member: Developer, Senior Developer, Supervisor, person.
 
 ## Install
 
@@ -20,16 +20,23 @@ Install it in the project, for the agent that sets up the squad and plans the wo
 apm install agent-orchestrator@agent-assets --target claude
 ```
 
-Then ask your agent: "Set up the squad". The session types of the supervisor and of the Senior Developer install the package themselves.
+Then ask your agent: "Set up the squad". It runs the first command below, and explains the files that you can change. You run the second command in a terminal:
 
-You need the `agent` command (`agent-sessions`), which starts the sessions and the workers, and `lpm`, `gh` and `claude`.
+```bash
+agent squad new shop developer+python developer+typescript   # writes the squad file, and adds the members to the board
+agent squad up shop                                          # starts each agent in its own worktree
+```
+
+The package contains no session types and no squad file. `agent squad new` creates them. The session types of the supervisor and of the Senior Developer install the package themselves.
+
+You need the `agent` command (`agent-sessions`) with the commands `agent squad`, and `lpm`, `gh` and `claude`.
 
 ## Skills
 
 | Name | What it does |
 | --- | --- |
-| `set-up-squad` | Connect the accounts, add the roles to the board, and copy the session types and the worker files |
-| `assign-tickets` | Select the role for a ticket, from the nature and the risk of the work |
+| `set-up-squad` | Connect the accounts, create the squad file, start the squad, and change or repair it |
+| `assign-tickets` | Select the agent or the role for a ticket, from the nature and the risk of the work |
 | `review-feature` | Review a finished feature, then publish it or request corrections |
 
 ## Always-on instruction

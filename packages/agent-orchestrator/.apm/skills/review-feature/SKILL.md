@@ -13,7 +13,7 @@ Your folder is a git worktree with the newest `main`. The comments of the child 
 2. If there is a conflict, run `git merge --abort`. Request this correction: "Run `git merge origin/main`, correct the files with conflicts, and run `git add` on them. Do not commit."
 3. Read `git diff origin/main`. Compare it with each acceptance criterion of the feature and of its tickets.
 4. Run the tests.
-5. Look for critical work that the Developer did: sign-in, permissions, payments, encryption, parallel work, or the deletion of data. Examine it line by line.
+5. Look for critical work that a developer did, and not the Senior Developer: sign-in, permissions, payments, encryption, parallel work, or the deletion of data. Examine it line by line.
 6. Check that the documents describe the new behaviour.
 
 ## 2. Publish a correct feature
@@ -32,10 +32,10 @@ Do not push. Create one ticket for each problem:
 1. Write the file, the problem and the expected behaviour in a temporary file.
 2. `lpm new bug "<title>" --parent <feature id>`
 3. `lpm set <new id> --body-file <file>`
-4. `lpm move <new id> --status ready --assignee <the developer whose commits are in the feature>`. The correction needs the branch of that developer.
+4. `lpm move <new id> --status ready --assignee <agent>`. Your ticket names this agent after "Done by", for example `python-developer-1`. Do not use a role, because the correction needs the branch of that agent.
 5. After the last ticket, run `git reset --hard origin/main`.
 
-You get the review again after the corrections. If the same problem comes back, change the role. See the skill `assign-tickets`.
+You get the review again after the corrections. If the same problem comes back, change the assignee. See the skill `assign-tickets`.
 
 ## 4. Decide the next work
 

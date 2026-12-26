@@ -1,8 +1,7 @@
 name: agent-orchestrator
 version: 3.2.0
 description: >-
-  Run a squad of coding agents on a light-plan board: the roles and their models, which role
-  gets a ticket, how the supervisor reviews a feature, and the session types and worker files
-  for the `agent` command.
+  Run a squad of coding agents on a light-plan board: how to define and start the squad with the
+  `agent` command, which agent gets a ticket, and how the supervisor reviews a feature.
 author: fleskovar
 includes: auto

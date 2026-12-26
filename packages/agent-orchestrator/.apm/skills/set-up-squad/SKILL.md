@@ -1,22 +1,24 @@
 ---
 name: set-up-squad
-description: Sets up a squad of coding agents in a project. Adds the roles to the light-plan (lpm) board, connects the model of each role, and copies the session types and worker files of the `agent` command. Use when someone wants to install, start or repair a squad, add a developer, or change the model of a role.
+description: Sets up a squad of coding agents in a project with the commands `agent squad new` and `agent squad up`. Connects the accounts of the models, creates and changes the squad file, and starts the agents on a light-plan (lpm) board. Use when someone wants to install, start or repair a squad. Also use to add an agent or a language, select a different board, or change the model of an agent.
 ---
 
 # Set up the squad
 
-You need `agent`, `lpm`, `apm`, `gh` and `claude`, and a project with a branch `main` and a remote `origin`.
+The `agent` command creates all files. Do not write them yourself, and do not copy them from a different project.
+
+You need `agent`, `lpm`, `apm`, `gh` and `claude`. The project needs a branch `main`, a remote `origin`, and tests that pass.
 
 ## 1. Connect the accounts
 
-| Role | `model` in `session.yml` | Account |
+| Agent | Model in its session type | Account |
 | --- | --- | --- |
-| Sub-agent `explore` | `opencode/muse-ember-1.1#max` | OpenCode |
-| Developer | `opencode/deepseek-v4.1-flash`, effort `max` | OpenCode |
-| Senior Developer | `claude-agent/opus`, effort `high` | Claude subscription |
+| Developers | `opencode/deepseek-v4.1-flash`, effort `max` | OpenCode |
+| Senior developer | `claude-agent/opus`, effort `high` | Claude subscription |
 | Supervisor | `anthropic/claude-fable-5-2` | Anthropic API key |
+| Sub-agent `explore` of each agent | `opencode/muse-ember-1.1#max` | OpenCode |
 
-A person does this step, because it needs passwords. `agent` contains its own OpenCode, so run these commands in the folder of the `agent` program:
+A person does this step, because it needs passwords. `agent` contains its own OpenCode, so the person runs these commands in the folder of the `agent` program:
 
 ```sh
 npx opencode auth login opencode       # the OpenCode account
@@ -26,46 +28,54 @@ npx opencode auth login anthropic      # asks for the API key
 npx opencode models                    # shows the models that you can use
 ```
 
-- **Do not put the API key in `ANTHROPIC_API_KEY`.** Claude Code uses that variable before the subscription, and Opus then costs API money. The session of the Senior Developer does not start when the variable is set.
+- **Do not put the API key in `ANTHROPIC_API_KEY`.** Claude Code uses that variable before the subscription, and Opus then costs API money. The session of the senior developer does not start when the variable is set.
 - **The OpenCode models are not free.** The account needs credit. If `npx opencode models` shows only names that end with `-free`, add credit. With an OpenCode Go plan, write `opencode-go/` in place of `opencode/`.
 - **`opus` is a name for the newest Opus** that your Claude Code knows. In December 2026, it is Claude Opus 5.6. An update of Claude Code can change it.
-- **A subscription has a usage limit.** When the limit is reached, the worker returns the ticket and stops. Start it again later.
+- **A subscription has a usage limit.** When the limit is reached, the agent returns its ticket and stops. Start it again later.
 
-## 2. Add the roles to the board
+## 2. Create the squad
 
-`lpm team` shows the roles that exist. Create only those that are absent:
-
-```sh
-lpm new person "<name of the person>" --set discipline="decisions, access, review of epics"
-lpm new person "Supervisor" --set discipline="planning, assignment, review of features"
-lpm new person "Senior Developer" --set discipline="debugging, performance, critical components"
-lpm new person "Developer" --set discipline="general code, tests, documents"
-```
-
-Use the type `person` for the agents too. Do not use a pool (`role`), because two developers of a pool can take tickets of the same feature. Its commits are then in two branches.
-
-## 3. Copy the files
-
-Copy the content of [assets/agent_sessions](assets/agent_sessions) to `.agent_sessions` in the project. Do not replace a file that exists. Compare it, and ask the person.
-
-Then change these values:
-
-1. In `workers/`, replace `ID_OF_PERSON`, `ID_OF_SUPERVISOR`, `ID_OF_SENIOR` and `ID_OF_DEVELOPER` with the ids of `lpm team`, for example `RS-2`. A name does not work.
-2. In `guardrails/tests/guardrail.yml`, write the test command of the project.
-3. In `session_types/`, add the package for the language, for example `fleskovar/agent_assets/packages/software-developer-typescript`.
-4. In `config.yml`, name the files that git ignores and that the tests need.
-
-`agent session list` checks the files. Commit `.agent_sessions` and push it to `main`, because the workers use the files of `origin/main`.
-
-## 4. Start the workers
-
-Use one terminal for each worker, in the main folder of the project:
+1. If the project has no board, ask the person before you create one. Then run `lpm init --template scrum --local --prefix <LETTERS>`.
+2. Select one developer for each language of the project. Add flavors to `developer` with `+`: `python`, `typescript`, `csharp`, `game-dev` and `unity`. For a different language, use `developer` without a flavor.
+3. Find the command that runs the tests of the project.
+4. Run the command with a name for the squad:
 
 ```sh
-agent run developer --worktree developer
-agent run senior-developer --worktree senior-developer
-LPM_USER=<id of the supervisor> agent run supervisor --worktree supervisor
+agent squad new shop developer+python developer+typescript --test-command "make test"
 ```
+
+It adds these items, and never replaces a file:
+
+| Item | Content |
+| --- | --- |
+| `.agent_sessions/squads/shop.squad.yml` | The agents, with their roles, session types, helpers and limits. The comments in the file explain each key |
+| `.agent_sessions/session_types/*.session.yml` | The model, the instructions, the packages and the permissions |
+| `.agent_sessions/guardrails/` | The checks that must pass before an agent can finish |
+| `.agent_sessions/config.yml` | The preparation of the worktrees |
+| Members of the board | `Human Supervisor`, one person for each agent, and one role for each type of developer |
+
+In this example, the agents are `python-developer`, `typescript-developer`, `senior-developer` and `supervisor`. Their roles are `Python Developer`, `TypeScript Developer` and `Senior Developer`. The supervisor has no role. `lpm team` shows all members.
+
+To get two developers of the same type, name the type two times. Their names are then `python-developer-1` and `python-developer-2`, and they share the role `Python Developer`.
+
+## 3. Examine the files
+
+1. In `guardrails/tests/guardrail.yml`, make sure that `run` is the test command and that it passes. While it fails, no agent can finish a ticket.
+2. In `config.yml`, name the files that git ignores and that the tests need, for example `copy: [.env]`.
+3. In the squad file, set `max_cost` for each agent. It is a limit in US dollars for one run.
+4. Run `agent session list`. It reports each error in the session types.
+5. Show the squad file to the person. After the person agrees, commit `.gitignore` and `.agent_sessions`, and push them to `main`. The agents use the files of `origin/main`.
+
+## 4. Start the squad
+
+The person runs this command in a terminal, in the main folder of the project. The command stays open and prints the work of all agents:
+
+```sh
+agent squad up shop                       # all agents
+agent squad up shop python-developer      # only the agents that you name
+```
+
+Each agent works in the worktree `../<project>-worktrees/<agent>`. Do not edit files there. Ctrl+C stops all agents, and each one returns its ticket.
 
 To plan together with the supervisor, use `agent session new supervisor --worktree planning`.
 
@@ -73,6 +83,28 @@ Do the first run with one small feature, and look at it while it works. `agent s
 
 ## Change the squad
 
-- **A second developer:** add a person, copy `workers/developer.yml` with the new id, and start it with a new worktree.
-- **A different model:** change `model` in `session.yml`. Change the tables in the skill `assign-tickets` too, because the supervisor reads them.
-- **A cheaper supervisor or Senior Developer:** lower `effort` first. Then compare the results with `agent stats`.
+Stop the squad, change the file, commit it and push it to `main`. Then run `agent squad up` again. It adds new agents and roles to the board.
+
+| Change | Do this |
+| --- | --- |
+| One more agent | Add an entry to `agents` in the squad file |
+| One more language | Add the agent, and add its flavor to the senior developer: `session_type: senior-developer+python+csharp` |
+| Different names or roles | Change them in the squad file. Then delete the old members with `lpm rm <id>` |
+| A different helper | Change `escalate`. It names an agent, or a person on the board |
+| A different board | Write its folder in the key `board`, beside `agents`. For a path that is different on each computer, set the variable `LPM_BOARD_PATH` |
+| A different model | Change `model` and `effort` in the session type. For a cheaper agent, decrease `effort` first, and compare the results with `agent stats` |
+| The package of a tool, for example `cdec` | Add its command to `apm_commands` in the session type: `apm_commands: [cdec apm install]` |
+| Rules for one language | Change its entry in `flavors` in the session type |
+
+The board ignores the case of a name. Thus an agent `supervisor` and a role `Supervisor` cannot exist together.
+
+## Repair the squad
+
+| Symptom | Cause and solution |
+| --- | --- |
+| `There is no light-plan board` | Do step 2.1 |
+| The session types are folders that contain `session.yml` | An earlier version of this skill copied them. Delete the folders `workers` and `session_types` of `.agent_sessions`, after the person agrees. Then do step 2 |
+| `lpm worktree link` fails | Delete it from `run` in `config.yml`. The agents find the board without it |
+| An agent gets no ticket | The ticket needs the status `ready`, the agent or its role as assignee, no flag, and finished dependencies |
+| Each ticket goes to a helper | Run the test command in the worktree. If it fails without a change, a file is absent. Add it to `copy` or `link` in `config.yml` |
+| One agent stopped, and the others work | Read its last lines. After you solve the problem, start it in a second terminal: `agent squad up <squad> <agent>` |

@@ -1,8 +1,0 @@
-session_type: developer
-identity: ID_OF_DEVELOPER
-provider: { command: [agent, provider, lpm] }
-idle_timeout: 8h
-ticket_timeout: 60m
-max_cost: 10     # US dollars, then this worker stops
-max_turns: 3     # then the ticket waits for a person
-escalate: { to: ID_OF_SENIOR, kind: agent, support_ticket: true }

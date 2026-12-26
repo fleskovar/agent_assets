@@ -53,7 +53,7 @@ The `README.md` in the folder of each package lists its skills, agents and requi
 | `dev-flow-bug-fixing` | One workflow for each bug: log it on the board, reproduce it, prove the root cause, write a failing test, fix. Also installs `dev-flow-testing` |
 | `dev-flow-verification` | Optional. Prove each change in the running application, with a feature map of your app and an always-on instruction for the order of the process |
 | `technical-writing` | asd-ste100: rewrite ambiguous English into Simplified Technical English, with a linter (needs Python 3) and an always-on instruction to use the skill |
-| `agent-orchestrator` | A squad of coding agents on a light-plan board: the roles, the model of each role, the rules of assignment, and the session types and worker files for the `agent` command |
+| `agent-orchestrator` | A squad of coding agents on a light-plan board: the setup with the `agent` command, the rules of assignment, and the review of a feature |
 | `apm-authoring` | How to write APM packages, ship them inside your own tool, and keep an APM marketplace up to date |
 
 ## Install

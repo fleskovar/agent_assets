@@ -1,9 +1,0 @@
-session_type: supervisor
-identity: ID_OF_SUPERVISOR
-provider: { command: [agent, provider, lpm] }
-commit: false
-idle_timeout: 8h
-ticket_timeout: 30m
-max_cost: 40
-max_turns: 3     # two rounds of corrections, then the feature waits for a person
-escalate: { to: ID_OF_PERSON, kind: person }

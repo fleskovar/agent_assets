@@ -1,3 +1,0 @@
-description: All tests pass
-use: command
-options: { run: npm test }   # the test command of your project
