@@ -87,6 +87,20 @@ prompt = "A customer who uses a screen reader says that they cannot complete our
 expect = ["codebase-design"]
 prompt = "I want to publish the orders module as an API for partners. Help me to design the interface."
 
+[refine-spec]
+expect = ["product-refinement"]
+prompt = '''
+This is my spec for saved filters. Is it good enough to give to the developers?
+
+- FR-001: As a customer, I want to save a filter of the orders page, so that I do not have to enter it again.
+- FR-002: As a customer, I want to share my filters.
+- The list must open fast.
+'''
+
+[refine-idea]
+expect = ["product-refinement"]
+prompt = "I have a rough idea for the shop: customers earn points with each order and pay with them later. Help me to work out what the product should do before anybody builds it."
+
 [quiet-question]
 expect = []
 prompt = "What does page_size in orders.py return for None?"

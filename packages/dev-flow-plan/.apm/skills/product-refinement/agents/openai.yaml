@@ -1,0 +1,3 @@
+interface:
+  display_name: "Product Refinement"
+  short_description: "Find the gaps in a product spec and close them"

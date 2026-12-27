@@ -252,6 +252,7 @@ These upstream skills are not included: `ask-matt`, `teach`, and all skills in `
 - `to-spec`, `to-tickets`, `code-review` and `pr` use requirement IDs.
 - `code-review` has a third axis, Defects, and rules for findings.
 - `code-review`, `pr` and `retro` ask for proof by execution.
+- `product-refinement` is new. It uses `grilling` and `domain-modeling`.
 - `setup-matt-pocock-skills` mentions the `pr` skill only if that skill is installed.
 
 The skills in `dev-flow-verification` come from [pstack](https://github.com/backnotprop/pstack)
