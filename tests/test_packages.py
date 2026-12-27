@@ -48,6 +48,15 @@ def test_the_front_matter_is_valid(path):
     assert 20 <= len(data["description"]) <= 1024
 
 
+@pytest.mark.parametrize("path", AGENTS, ids=short)
+def test_the_agent_loads_in_each_harness(path):
+    """APM copies the file as it is. OpenCode rejects a list in "tools", Claude Code and Copilot reject a
+    mapping, and OpenCode sends each field that it does not know to the model."""
+    data = front(path)
+    assert set(data) <= {"name", "description", "mode", "permission"}
+    assert data["mode"] == "all"
+
+
 def test_no_two_packages_have_the_same_skill():
     assert len(OWNER) == len(SKILLS) + len(AGENTS)
 

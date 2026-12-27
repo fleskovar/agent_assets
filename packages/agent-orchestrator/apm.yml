@@ -1,7 +1,0 @@
-name: agent-orchestrator
-version: 3.2.0
-description: >-
-  Run a squad of coding agents on a light-plan board: how to define and start the squad with the
-  `asm` command, which agent gets a ticket, and how the supervisor reviews a feature.
-author: fleskovar
-includes: auto

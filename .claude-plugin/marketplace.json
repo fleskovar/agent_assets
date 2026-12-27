@@ -244,20 +244,6 @@
       "source": "./packages/dev-flow-verification"
     },
     {
-      "name": "agent-orchestrator",
-      "description": "Run a squad of coding agents on a light-plan board: how to define and start the squad with the `asm` command, which agent gets a ticket, and how the supervisor reviews a feature.",
-      "version": "3.2.0",
-      "tags": [
-        "orchestration",
-        "multi-agent",
-        "model-routing",
-        "light-plan",
-        "tickets"
-      ],
-      "category": "productivity",
-      "source": "./packages/agent-orchestrator"
-    },
-    {
       "name": "technical-writing",
       "description": "Write and rewrite technical English as ASD-STE100 Simplified Technical English, for readers and agents that cannot ask questions. Includes a linter for the structural rules (Python 3, no dependencies) and an always-on instruction that tells the agent to use the skill.",
       "version": "3.2.0",

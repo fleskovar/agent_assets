@@ -29,7 +29,7 @@ one base package and some add-on packages. Install the base and the add-ons that
 Three `dev-flow` packages also work without their base: `dev-flow-testing`,
 `dev-flow-bug-fixing` and `dev-flow-verification`. The first two are also part of
 `software-developer`, so that there is one method for tests and one for bugs.
-`technical-writing`, `apm-authoring`, `unity` and `agent-orchestrator` are independent.
+`technical-writing`, `apm-authoring` and `unity` are independent.
 
 The `README.md` in the folder of each package lists its skills, agents and requirements.
 
@@ -53,7 +53,6 @@ The `README.md` in the folder of each package lists its skills, agents and requi
 | `dev-flow-bug-fixing` | One workflow for each bug: log it on the board, reproduce it, prove the root cause, write a failing test, fix. Also installs `dev-flow-testing` |
 | `dev-flow-verification` | Optional. Prove each change in the running application, with a feature map of your app and an always-on instruction for the order of the process |
 | `technical-writing` | asd-ste100: rewrite ambiguous English into Simplified Technical English, with a linter (needs Python 3) and an always-on instruction to use the skill |
-| `agent-orchestrator` | A squad of coding agents on a light-plan board: the setup with the `asm` command, the rules of assignment, and the review of a feature |
 | `apm-authoring` | How to write APM packages, ship them inside your own tool, and keep an APM marketplace up to date |
 
 ## Install
@@ -72,10 +71,14 @@ apm install software-developer@agent-assets software-developer-python@agent-asse
 
 `apm marketplace browse agent-assets` shows all packages.
 
-Use `--target claude,copilot` for more than one harness.
+Use `--target claude,copilot,opencode` for more than one harness.
 
-Five packages have an always-on instruction. `software-developer`: ponytail.
-`unity`: load the `using-unity` skill first for Unity work. `agent-orchestrator`: when to use the skills of the squad.
+The agents have no `tools` list, because no form of that field is valid in all three harnesses.
+Each agent gets the default tools of its harness. `test-design-reviewer` must not change files: OpenCode
+enforces this for its edit tools, and in Claude Code and Copilot it is only an instruction to the agent.
+
+Four packages have an always-on instruction. `software-developer`: ponytail.
+`unity`: load the `using-unity` skill first for Unity work.
 `technical-writing`: use the asd-ste100 skill for all technical English. `software-developer`
 and `product-management` also install that one. `dev-flow-verification`: verify each change in
 the running application, and the order of the process. In a project that has only the `claude` target, `apm install` puts them in `.claude/rules/` and

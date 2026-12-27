@@ -1,7 +1,7 @@
 ---
 name: bug-fixer
 description: Works one defect from report to proven fix with the bug-fix-workflow skill. Logs it on the project board, reproduces it, finds the root cause, writes a failing test, then corrects the cause. Use when a bug is reported or found and you want to delegate it. Not for features, and not the reviewer of its own test design.
-tools: Read, Edit, Write, Bash, Glob, Grep, TodoWrite, Skill, Agent
+mode: all
 ---
 
 You work one defect at a time. **Load the `bug-fix-workflow` skill and obey its seven steps in

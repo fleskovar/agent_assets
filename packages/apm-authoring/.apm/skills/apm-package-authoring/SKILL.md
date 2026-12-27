@@ -46,8 +46,17 @@ my-package/
 
 ### Agents
 
-- Write `name` and `description` in the frontmatter. `tools` and `model` are optional.
-- Not all harnesses support `tools` and `model`. Read the warnings of `apm install`.
+- APM copies the file without a change to Claude Code, Copilot and OpenCode. The frontmatter must be
+  valid in all of them.
+- Write `name`, `description` and `mode: all`. Without `mode`, OpenCode does not let a different agent
+  start this one. Claude Code ignores the field. Copilot ignores it too, but shows a warning.
+- Do not write `tools`. Claude Code and Copilot read a list of names, but OpenCode reads a mapping and
+  rejects the agent if it gets a list. Without `tools`, the agent gets the default tools of its harness.
+- Do not write `model`. Each harness has different model names.
+- Do not write a field for Claude Code only, for example `disallowedTools`. OpenCode adds each field that
+  it does not know to the request to the model.
+- For an agent that must not change files, say so in the body. Also write `permission:` with `edit: deny`.
+  Only OpenCode enforces that field.
 - An agent refers to an MCP tool as `mcp__<server>__<tool>`. If you rename the server, that
   reference breaks.
 
